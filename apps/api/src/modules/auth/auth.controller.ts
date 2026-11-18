@@ -69,6 +69,8 @@ export class AuthController {
     return user;
   }
 
+  // It asks for the current password, so it is a second place to guess one.
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('password')
   @HttpCode(204)
   async changePassword(

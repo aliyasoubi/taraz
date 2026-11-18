@@ -61,8 +61,18 @@ Add a migration under `apps/api/src/database/migrations/` (hand-written SQL,
 - RTL everywhere: logical properties (`inline-start`, `margin-inline`), not left/right.
 - A new Material Symbol needs `npm run icons:build --workspace=web` (fonttools).
 
+## Releases
+
+A release is a tag `vMAJOR.MINOR.PATCH` on `main` (CI green), published as a
+GitHub Release; nothing in the repo is bumped. MAJOR when migrations drop,
+rename or rewrite stored data, MINOR for something new, PATCH for fixes. On the
+server: `./ops/ship.sh v1.1.0` (`ops/README.md`, "Releases"). Keep migrations
+additive within a major, so rolling back is shipping the release before.
+
 ## Before you push
 
+CI runs the same, plus `migration:run` and `test:e2e` on a fresh `taraz_e2e`.
+
 ```bash
-npm run lint && npm test && npm run build && npm run i18n:check
+npm run lint && npm test && npm run build && npm run i18n:check && npm run icons:check
 ```

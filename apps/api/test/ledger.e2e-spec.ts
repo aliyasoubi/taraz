@@ -60,6 +60,13 @@ describeIf('ledger (e2e)', () => {
     expect(res.body).toMatchObject({ code: 'invalid_credentials' });
   });
 
+  it('names the release to a signed-in caller only', async () => {
+    const me = await api().get('/api/auth/me').set('Cookie', cookie);
+    expect(me.headers['x-app-version']).toBe('dev');
+    const health = await api().get('/api/health').expect(200);
+    expect(health.headers['x-app-version']).toBeUndefined();
+  });
+
   it('records a visit with a payment and keeps the balance', async () => {
     const doctor = await api()
       .post('/api/doctors')

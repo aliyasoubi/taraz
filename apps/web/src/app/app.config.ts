@@ -7,7 +7,11 @@ import {
   provideZonelessChangeDetection,
 } from '@angular/core';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import {
+  provideRouter,
+  withComponentInputBinding,
+  withNavigationErrorHandler,
+} from '@angular/router';
 import { DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE } from '@angular/material/core';
 import { MatDatepickerIntl } from '@angular/material/datepicker';
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
@@ -22,15 +26,22 @@ import { firstValueFrom } from 'rxjs';
 import { routes } from './app.routes';
 import { PersianDatepickerIntl, PersianPaginatorIntl } from './core/i18n/material-intl';
 import { sessionInterceptor } from './core/interceptors/session.interceptor';
+import { versionInterceptor } from './core/interceptors/version.interceptor';
 import { JALALI_DATE_FORMATS, JalaliDateAdapter } from './core/jalali/jalali-date-adapter';
 import { AuthService } from './core/services/auth.service';
+import { reloadOnStaleChunk } from './core/version/stale-chunk';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
-    provideRouter(routes, withComponentInputBinding()),
-    provideHttpClient(withFetch(), withInterceptors([sessionInterceptor])),
+    // A page whose code went with the last deploy is loaded from scratch.
+    provideRouter(
+      routes,
+      withComponentInputBinding(),
+      withNavigationErrorHandler((error) => reloadOnStaleChunk(error)),
+    ),
+    provideHttpClient(withFetch(), withInterceptors([sessionInterceptor, versionInterceptor])),
     provideTranslateService({
       loader: provideTranslateHttpLoader({
         prefix: './i18n/',

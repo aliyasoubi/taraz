@@ -8,6 +8,11 @@ loadEnv({ quiet: true });
 
 export interface AppConfig {
   env: 'development' | 'production' | 'test';
+  /**
+   * The release this build is: its git tag (`v1.4.0`), or what `git describe`
+   * says between tags. Stamped into the image at build time; `dev` otherwise.
+   */
+  version: string;
   port: number;
   corsOrigin: string[];
   trustProxy: number;
@@ -36,6 +41,20 @@ function int(value: string | undefined, fallback: number): number {
 }
 
 /**
+ * The version is sent as a response header, where a newline would split it
+ * into a second header, so only what a tag or `git describe` produces passes.
+ */
+function releaseVersion(value: string | undefined): string {
+  const version = value?.trim() || 'dev';
+  if (!/^[\w.+-]{1,64}$/.test(version)) {
+    throw new Error(
+      `APP_VERSION must look like v1.4.0, not ${JSON.stringify(version)}`,
+    );
+  }
+  return version;
+}
+
+/**
  * Every setting the API reads, from the environment, in one place. Production
  * refuses to start on a missing or development secret rather than signing
  * sessions anyone could forge.
@@ -58,6 +77,7 @@ export function buildConfiguration(
   }
   return {
     env: mode,
+    version: releaseVersion(env.APP_VERSION),
     port: int(env.API_PORT, 3400),
     corsOrigin: (env.CORS_ORIGIN ?? 'http://localhost:4400')
       .split(',')

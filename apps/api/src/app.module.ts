@@ -1,10 +1,11 @@
 import { Controller, Get, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { InjectDataSource, TypeOrmModule } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 
+import { AppVersionInterceptor } from './common/app-version.interceptor';
 import { AllExceptionsFilter } from './common/http-errors';
 import configuration from './config/configuration';
 import { dataSourceOptions } from './database/data-source';
@@ -47,6 +48,7 @@ class HealthController {
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
+    { provide: APP_INTERCEPTOR, useClass: AppVersionInterceptor },
   ],
 })
 export class AppModule {}

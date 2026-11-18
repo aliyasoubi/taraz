@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  # A release is a tag on a commit this job passed (ops/README.md, "Releases").
+  ci:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: dental
+          POSTGRES_PASSWORD: ci_only_pw
+          POSTGRES_DB: taraz_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dental"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    # Fake data only: the e2e suite runs on taraz_e2e and skips any other name.
+    env:
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_USER: dental
+      DB_PASSWORD: ci_only_pw
+      DB_NAME: taraz_e2e
+      JWT_SECRET: ci-only-secret-never-used-in-production
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Persian text only in the locale files.
+      - run: npm run i18n:check
+
+      # The icon font ships as a generated subset; an icon added to source
+      # without regenerating it would render as its bare name.
+      - run: pip install fonttools brotli
+      - run: npm run icons:check
+
+      - run: npm run lint
+
+      - run: npm test
+
+      - run: npm run build
+
+      - run: npm run migration:run
+
+      - run: npm run test:e2e

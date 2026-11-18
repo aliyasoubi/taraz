@@ -138,13 +138,14 @@ ops           Deploying on the VPS beside patient-book: Docker Compose (app +
 ## Deploying
 
 One image: the API serves the built web app (`WEB_DIST`), next to Postgres in
-the same Compose project, behind patient-book's Caddy. The steps, backups and
-updates are in [ops/README.md](ops/README.md).
+the same Compose project, behind patient-book's Caddy. A release is a tag
+`vX.Y.Z` on `main`, shipped with `./ops/ship.sh vX.Y.Z`. The steps, backups,
+releases and rollback are in [ops/README.md](ops/README.md).
 
 ## Checks
 
 ```bash
-npm run lint && npm test && npm run build && npm run i18n:check
+npm run lint && npm test && npm run build && npm run i18n:check && npm run icons:check
 ```
 
 ```bash

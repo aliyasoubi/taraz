@@ -28,3 +28,6 @@ coverage/
 .idea/
 .vscode/
 *.log
+
+# What ran on the server and when (ops/deploy.sh); kept across checkouts.
+ops/deploys.log

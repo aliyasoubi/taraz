@@ -11,6 +11,7 @@ import { filter, map, startWith } from 'rxjs';
 
 import { AuthService } from '../core/services/auth.service';
 import { ThemeService } from '../core/services/theme.service';
+import { AppVersion } from '../core/version/app-version';
 import { TzAvatar, TzButton, TzIconButton, TzLogo } from '../shared/ui';
 
 interface NavItem {
@@ -51,6 +52,7 @@ export class Shell {
   private readonly breakpoints = inject(BreakpointObserver);
   private readonly router = inject(Router);
   protected readonly auth = inject(AuthService);
+  protected readonly appVersion = inject(AppVersion);
   // Injected for its constructor, which applies the stored theme on boot.
   private readonly theme = inject(ThemeService);
 

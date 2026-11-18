@@ -65,6 +65,18 @@
 
       <span class="spacer"></span>
 
+      <!-- Another release answered: this tab still runs the one it loaded. -->
+      @if (appVersion.updateReady()) {
+        <tz-button
+          variant="stroked"
+          icon="refresh"
+          [collapseBelow]="420"
+          [tooltip]="'app.updateHint' | translate"
+          (click)="appVersion.reload()"
+          >{{ 'app.update' | translate }}</tz-button
+        >
+      }
+
       @if (!isDesktop()) {
         <tz-button icon="add" link="/entries/new" [collapseBelow]="420">
           {{ 'app.newEntry' | translate }}
