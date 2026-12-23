@@ -19,8 +19,9 @@ import { Component, ViewEncapsulation } from '@angular/core';
     tz-field-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
-      /* Row gap is small: each field reserves its own hint/error line. */
-      gap: var(--tz-space-1) var(--tz-space-4);
+      /* Each field reserves its own hint/error line; the row gap keeps the
+         floating label of the row below clear of it. */
+      gap: var(--tz-space-3) var(--tz-space-4);
     }
 
     tz-field-grid > .tz-field-grid__full {

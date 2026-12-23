@@ -1,0 +1,109 @@
+/**
+ * The Dentixo brand system, shared with patient-book, 60 / 30 / 10: fog grey for the ground,
+ * graphite for type and hairlines, electric orange only where the eye should
+ * land — in light and in dark, from one set of tokens.
+ */
+
+/** The palette, as custom properties. Included once, on `html` (styles.scss). */
+@mixin tokens {
+  // Every token names its light and its dark value; `color-scheme` on the
+  // root (set by the theme switch, or by the OS) picks one. In dark the
+  // ratio holds: a graphite ground (60), fog type and hairlines (30), the
+  // same orange (10). Graphite and fog trade places, so anything drawn "in
+  // graphite" — type, a dark tile, a tooltip — turns light, and its white
+  // type turns dark (`--tz-on-graphite`).
+  @include orange;
+  --tz-graphite: light-dark(#2f2f33, #ececef);
+  --tz-on-graphite: light-dark(#fff, #1c1c20);
+  --tz-fog: light-dark(#e6e8eb, #18181b);
+  --tz-scrim: light-dark(rgb(47 47 51 / 22%), rgb(12 12 15 / 58%));
+  /* Paper: cards, fields, panels — white in light, a raised graphite in dark. */
+  --tz-surface: light-dark(#fff, #26262b);
+
+  --tz-neutral-50: light-dark(#fafbfc, #202024);
+  --tz-neutral-100: light-dark(#f5f6f8, #2c2c31);
+  --tz-neutral-200: light-dark(#e6e8eb, #36363c);
+  --tz-neutral-300: light-dark(#d1d5db, #47474e);
+  --tz-neutral-400: light-dark(#9ca3af, #6e7078);
+  --tz-neutral-500: light-dark(#6b7280, #8f919a);
+  --tz-neutral-600: light-dark(#4b5563, #b0b2ba);
+  --tz-neutral-800: light-dark(#2f2f33, #e4e5e9);
+  --tz-neutral-900: light-dark(#1f1f23, #f3f4f6);
+
+  // What a status means, as a mark (a dot, a bar) and as type on the page.
+  --tz-success: light-dark(#1f9d55, #34c26f);
+  --tz-success-ink: light-dark(#17703d, #6fdc9a);
+  --tz-warn: light-dark(#e08a00, #f2a524);
+  --tz-warn-ink: light-dark(#8f5600, #f5c36a);
+  --tz-danger: light-dark(#e5484d, #ff6b70);
+  --tz-danger-ink: light-dark(#b4232a, #ff9296);
+
+  // Elevation: soft and clean — wide, faint, neutral, never coloured. Each
+  // step is a whisper of a contact shadow plus one wide diffuse one that sinks
+  // below the element (negative spread), so edges read as lifted without a
+  // dark rim. Each lifts a little further off the fog ground.
+  --tz-shadow-xs: 0 1px 2px light-dark(rgb(31 31 35 / 0.03), rgb(0 0 0 / 0.3));
+  --tz-shadow-sm:
+    0 1px 2px light-dark(rgb(31 31 35 / 0.03), rgb(0 0 0 / 0.3)),
+    0 6px 16px -8px light-dark(rgb(31 31 35 / 0.06), rgb(0 0 0 / 0.45));
+  --tz-shadow-md:
+    0 1px 3px light-dark(rgb(31 31 35 / 0.03), rgb(0 0 0 / 0.35)),
+    0 12px 28px -14px light-dark(rgb(31 31 35 / 0.1), rgb(0 0 0 / 0.55));
+  --tz-shadow-lg:
+    0 2px 6px -2px light-dark(rgb(31 31 35 / 0.04), rgb(0 0 0 / 0.4)),
+    0 24px 56px -24px light-dark(rgb(31 31 35 / 0.16), rgb(0 0 0 / 0.65));
+
+  // Latin as typed — usernames, passwords, ids — in Inter, with Latin digits
+  // (`fonts/inter.css`). Persian in the same element still falls to Vazirmatn.
+  --tz-font-latin: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}
+
+/** The brand orange. */
+@mixin orange {
+  --tz-brand: #ff6a00;
+  // As type it must read at 4.5:1 on white, on its own tint and on the grey
+  // panels; #bc4c00 is the lightest orange that does on all three.
+  --tz-brand-strong: light-dark(#bc4c00, #ff8c42);
+  /* Type in the accent's own hue, on its 14% tint. */
+  --tz-brand-ink: light-dark(#7a3300, #ffb98a);
+}
+
+/**
+ * The M3 roles the `tz-*` primitives and Material's own components read,
+ * pointed at the brand palette. On the root (styles.scss) so overlays — menus,
+ * dialogs, select panels, which render outside any screen — follow it too.
+ */
+@mixin roles {
+  --mat-sys-primary: var(--tz-brand);
+  --mat-sys-on-primary: #fff;
+  --mat-sys-primary-container: color-mix(in srgb, var(--tz-brand) 14%, var(--tz-surface));
+  --mat-sys-on-primary-container: var(--tz-brand-ink);
+  --mat-sys-secondary-container: var(--tz-neutral-200);
+  --mat-sys-on-secondary-container: var(--tz-graphite);
+  --mat-sys-on-surface: var(--tz-graphite);
+  --mat-sys-on-surface-variant: var(--tz-neutral-600);
+  --mat-sys-outline: var(--tz-neutral-400);
+  --mat-sys-outline-variant: var(--tz-neutral-300);
+  --mat-sys-surface: var(--tz-neutral-50);
+  --mat-sys-surface-container-lowest: var(--tz-surface);
+  --mat-sys-surface-container-low: var(--tz-surface);
+  --mat-sys-surface-container: var(--tz-neutral-100);
+  --mat-sys-surface-container-high: var(--tz-neutral-200);
+  --mat-sys-surface-container-highest: var(--tz-neutral-200);
+  --mat-sys-error: var(--tz-danger);
+  --mat-sys-level1: var(--tz-shadow-sm);
+  --mat-sys-level2: var(--tz-shadow-md);
+  --mat-sys-level3: var(--tz-shadow-lg);
+}
+
+/**
+ * A screen drawn in the brand: the brand roles, and the fog ground with
+ * graphite type, for everything inside the element — in whichever scheme
+ * the root is in.
+ */
+@mixin light-screen {
+  @include roles;
+
+  background: var(--tz-fog);
+  color: var(--tz-graphite);
+}

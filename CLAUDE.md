@@ -59,7 +59,11 @@ Add a migration under `apps/api/src/database/migrations/` (hand-written SQL,
   patient-book's `pb-*`); colours only through the M3 / `--tz-*` tokens in
   `styles.scss`, so both themes hold. Ledger tables share `styles/_ledger.scss`.
 - RTL everywhere: logical properties (`inline-start`, `margin-inline`), not left/right.
-- A new Material Symbol needs `npm run icons:build --workspace=web` (fonttools).
+- Icons are line icons, kept as data in `shared/ui/icon/line-icons.ts`: `icon="cash"`.
+  A name not in that set falls back to a Material Symbol, and a new one of those
+  needs `npm run icons:build --workspace=web` (fonttools).
+- Fields show their errors after the first refused save: call `markSubmitted(form)`,
+  not `markAllAsTouched()`.
 
 ## Releases
 

@@ -1,17 +1,17 @@
 import { Component, computed, input } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import type { Category } from '../../core/models/api.model';
 import { categoryInfo } from '../labels';
+import { TzIcon } from '../ui/icon/icon';
 
 /** What an entry was for, as a small tinted label. */
 @Component({
   selector: 'tz-category-chip',
   standalone: true,
-  imports: [MatIconModule, TranslatePipe],
+  imports: [TranslatePipe, TzIcon],
   template: `
-    <mat-icon aria-hidden="true">{{ info().icon }}</mat-icon>
+    <tz-icon [name]="info().icon" [size]="14" />
     <span>{{ info().label | translate }}</span>
   `,
   host: {
@@ -30,9 +30,6 @@ import { categoryInfo } from '../labels';
       font: var(--mat-sys-label-medium);
       white-space: nowrap;
       line-height: 22px;
-    }
-    mat-icon {
-      font-size: var(--tz-icon-xs);
     }
   `,
 })

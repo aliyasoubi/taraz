@@ -1,6 +1,5 @@
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router, RouterLink } from '@angular/router';
@@ -19,7 +18,7 @@ import { MoneyTile } from '../../shared/components/money-tile';
 import { balanceLabel } from '../../shared/labels';
 import { formatMoney } from '../../shared/lib/money';
 import { JalaliDayPipe } from '../../shared/pipes/money.pipe';
-import { TzButton, TzIconButton, TzPage, TzPageHeader, TzSurface } from '../../shared/ui';
+import { TzButton, TzIcon, TzIconButton, TzPage, TzPageHeader, TzSurface } from '../../shared/ui';
 import { PaymentDialog, type PaymentDialogData } from '../entries/payment-dialog';
 import { PatientDialog, type PatientDialogData } from './patient-dialog';
 
@@ -29,7 +28,6 @@ import { PatientDialog, type PatientDialogData } from './patient-dialog';
   standalone: true,
   imports: [
     RouterLink,
-    MatIconModule,
     MatMenuModule,
     MatProgressBarModule,
     TranslatePipe,
@@ -40,6 +38,7 @@ import { PatientDialog, type PatientDialogData } from './patient-dialog';
     MoneyTile,
     JalaliDayPipe,
     TzButton,
+    TzIcon,
     TzIconButton,
     TzPage,
     TzPageHeader,

@@ -3,13 +3,14 @@
     "title": "تراز",
     "subtitle": "حساب مالی بیماران",
     "mainSections": "بخش‌های اصلی",
-    "openMenu": "باز کردن منو",
     "userAccount": "حساب کاربری",
     "logout": "خروج",
-    "more": "بیشتر",
     "newEntry": "ثبت جدید",
     "update": "به‌روزرسانی",
-    "updateHint": "نسخه تازه‌ای از برنامه نصب شده است؛ با زدن این دکمه صفحه دوباره بارگذاری می‌شود."
+    "updateHint": "نسخه تازه‌ای از برنامه نصب شده است؛ با زدن این دکمه صفحه دوباره بارگذاری می‌شود.",
+    "skipToContent": "پرش به محتوای صفحه",
+    "expandMenu": "باز کردن منوی کناری",
+    "collapseMenu": "جمع کردن منوی کناری"
   },
   "nav": {
     "month": "پایش ماهانه",
@@ -28,12 +29,21 @@
     "settings": "تنظیمات"
   },
   "login": {
-    "title": "ورود به تراز",
-    "subtitle": "حساب مالی بیماران مطب",
+    "heading": "ورود به تراز",
+    "usernameHelp": "نام کاربری ندارید؟ از مدیر مطب بگیرید.",
+    "passwordHelp": "رمز را فراموش کرده‌اید؟ با مدیر مطب تماس بگیرید.",
+    "continue": "ادامه",
+    "changeUser": "تغییر نام کاربری",
     "username": "نام کاربری",
     "password": "رمز عبور",
-    "submit": "ورود",
-    "submitting": "در حال ورود…"
+    "usernameRequired": "نام کاربری را وارد کنید.",
+    "passwordRequired": "رمز عبور را وارد کنید.",
+    "signIn": "ورود",
+    "signingIn": "در حال ورود",
+    "confidentialNotice": "پس از پایان کار، از حساب خود خارج شوید.",
+    "capsLock": "کلید Caps Lock روشن است",
+    "usernameHint": "مثلاً sara",
+    "passwordHint": "به بزرگی حروف دقت کنید"
   },
   "category": {
     "treatment": "درمان دندانپزشکی",
@@ -189,7 +199,7 @@
     "editTitle": "ویرایش ردیف",
     "patientSection": "بیمار",
     "patient": "نام بیمار",
-    "patientHint": "بیمار ثبت‌شده را انتخاب کنید یا نام بیمار جدید را بنویسید",
+    "patientHint": "انتخاب بیمار یا نام بیمار جدید",
     "newPatient": "بیمار جدید: «{{name}}»",
     "newPatientPhone": "تلفن بیمار جدید",
     "changePatient": "تغییر بیمار",
@@ -311,14 +321,38 @@
     "edit": "ویرایش",
     "close": "بستن",
     "hidePassword": "پنهان کردن رمز",
-    "showPassword": "نمایش رمز"
+    "showPassword": "نمایش رمز",
+    "dismiss": "بستن"
   },
   "common": {
     "pagination": "صفحه‌بندی",
     "retry": "تلاش دوباره",
     "searching": "در حال جستجو",
-    "loadError": "اطلاعات بارگیری نشد",
-    "none": "—"
+    "loadError": "کمی بعد دوباره امتحان کنید.",
+    "none": "—",
+    "loadFailedTitle": "اطلاعات بارگذاری نشد"
+  },
+  "calendar": {
+    "today": "امروز",
+    "previous": "قبلی",
+    "next": "بعدی",
+    "chooseMonth": "انتخاب ماه",
+    "chooseYear": "انتخاب سال",
+    "open": "باز کردن تقویم",
+    "clear": "پاک کردن",
+    "placeholder": "مثلاً ۲۰ آبان ۱۴۰۵",
+    "editPlaceholder": "۱۴۰۵/۰۸/۲۰"
+  },
+  "pager": {
+    "range": "{{from}}–{{to}} از {{total}}",
+    "none": "ردیفی نیست",
+    "prev": "قبلی",
+    "next": "بعدی",
+    "page": "صفحه {{n}}",
+    "perPage": "در هر صفحه"
+  },
+  "toast": {
+    "region": "اعلان‌ها"
   },
   "errors": {
     "invalid_credentials": "نام کاربری یا رمز عبور درست نیست",
@@ -351,33 +385,6 @@
     "mismatch": "دو مقدار وارد شده یکسان نیستند",
     "amountInvalid": "مبلغ را به ریال و فقط با رقم وارد کنید",
     "amountPositive": "مبلغ باید بیشتر از صفر باشد"
-  },
-  "datepicker": {
-    "calendar": "تقویم",
-    "open": "باز کردن تقویم",
-    "close": "بستن تقویم",
-    "previousMonth": "ماه قبل",
-    "nextMonth": "ماه بعد",
-    "previousYear": "سال قبل",
-    "nextYear": "سال بعد",
-    "previousYears": "سال‌های قبل",
-    "nextYears": "سال‌های بعد",
-    "switchToMonth": "انتخاب ماه",
-    "switchToYear": "انتخاب سال",
-    "startDate": "تاریخ شروع",
-    "endDate": "تاریخ پایان",
-    "comparisonDate": "تاریخ مقایسه",
-    "yearRange": "{{start}} تا {{end}}",
-    "yearRangeLabel": "از سال {{start}} تا {{end}}"
-  },
-  "paginator": {
-    "itemsPerPage": "تعداد در هر صفحه:",
-    "nextPage": "صفحه بعد",
-    "previousPage": "صفحه قبل",
-    "firstPage": "صفحه اول",
-    "lastPage": "صفحه آخر",
-    "emptyRange": "{{start}} از {{total}}",
-    "range": "{{start}}–{{end}} از {{total}}"
   },
   "day": {
     "sunday": "یکشنبه",

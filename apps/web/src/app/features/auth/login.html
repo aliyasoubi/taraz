@@ -1,0 +1,143 @@
+<div class="login">
+  <!-- Two hairline rings, a dot riding each, turning slowly behind the column. -->
+  <div class="login__orbits" aria-hidden="true">
+    <span class="login__orbit login__orbit--inner"><i></i></span>
+    <span class="login__orbit login__orbit--outer"><i></i></span>
+  </div>
+
+  <main class="login__column" [class.is-shaking]="shaking()" (animationend)="stopShaking($event)">
+    <span class="login__brand"><tz-logo [size]="72" /></span>
+
+    <header class="login__heads">
+      <h1 class="login__title">{{ 'login.heading' | translate }}</h1>
+      <div class="login__stack login__subtitles">
+        <p
+          class="login__subtitle"
+          [class.is-active]="step() === 1"
+          [attr.data-pos]="pos(1)"
+          [attr.aria-hidden]="step() !== 1"
+        >
+          {{ 'login.usernameHelp' | translate }}
+        </p>
+        <p
+          class="login__subtitle"
+          [class.is-active]="step() === 2"
+          [attr.data-pos]="pos(2)"
+          [attr.aria-hidden]="step() !== 2"
+        >
+          {{ 'login.passwordHelp' | translate }}
+        </p>
+      </div>
+    </header>
+
+    <form
+      class="login__form"
+      [formGroup]="form"
+      (ngSubmit)="submit()"
+      (keydown)="trackCapsLock($event)"
+      (keyup)="trackCapsLock($event)"
+      (keydown.escape)="step() !== 1 && back()"
+      novalidate
+    >
+      <!-- Both steps stay in the form, so a password manager sees an ordinary username + password pair. -->
+      <div class="login__stack">
+        <section
+          class="login__fields"
+          [class.is-active]="step() === 1"
+          [attr.data-pos]="pos(1)"
+          [inert]="step() !== 1"
+        >
+          <tz-input
+            [control]="form.controls.username"
+            [label]="'login.username' | translate"
+            [showErrors]="tried().username"
+            [errorMessages]="{ required: ('login.usernameRequired' | translate) }"
+            [placeholder]="'login.usernameHint' | translate"
+            prefixIcon="user"
+            [ltr]="true"
+            nativeAutocomplete="username"
+            nativeName="username"
+            enterKeyHint="go"
+          />
+          <tz-button
+            class="login__cta"
+            variant="flat"
+            size="large"
+            [type]="step() === 1 ? 'submit' : 'button'"
+            icon="arrow-left"
+            [forward]="true"
+            [raised]="true"
+            [fullWidth]="true"
+          >
+            {{ 'login.continue' | translate }}
+          </tz-button>
+        </section>
+
+        <section
+          class="login__fields"
+          [class.is-active]="step() === 2"
+          [attr.data-pos]="pos(2)"
+          [inert]="step() !== 2"
+        >
+          <div class="login__who">
+            <span class="login__avatar" aria-hidden="true">{{ initial() }}</span>
+            <span class="login__who-name" dir="ltr">{{ username() }}</span>
+            <button
+              class="login__change"
+              type="button"
+              [disabled]="loading()"
+              [attr.aria-label]="'login.changeUser' | translate"
+              (click)="back()"
+            >
+              <tz-icon name="pencil" [size]="16" />
+            </button>
+          </div>
+          <div>
+            <tz-input
+              [control]="form.controls.password"
+              [label]="'login.password' | translate"
+              [showErrors]="tried().password"
+              [errorMessages]="{ required: ('login.passwordRequired' | translate) }"
+              [readOnly]="loading()"
+              type="password"
+              prefixIcon="lock"
+              [ltr]="true"
+              [placeholder]="'login.passwordHint' | translate"
+              nativeAutocomplete="current-password"
+              nativeName="password"
+              enterKeyHint="go"
+            />
+            <p
+              class="login__caps-lock"
+              role="status"
+              [textContent]="capsLock() ? ('login.capsLock' | translate) : ''"
+            ></p>
+          </div>
+          <tz-button
+            class="login__cta"
+            variant="flat"
+            size="large"
+            [type]="step() === 2 ? 'submit' : 'button'"
+            icon="login-2"
+            [forward]="true"
+            [raised]="true"
+            [fullWidth]="true"
+            [loading]="loading()"
+            [shrinkWhileLoading]="true"
+            [loadingText]="'login.signingIn' | translate"
+          >
+            {{ 'login.signIn' | translate }}
+          </tz-button>
+        </section>
+      </div>
+      <span class="visually-hidden" role="status">
+        {{ loading() ? ('login.signingIn' | translate) : '' }}
+      </span>
+    </form>
+  </main>
+
+  <p class="login__notice">
+    <tz-icon name="shield-lock" [size]="14" />
+    <span>{{ 'login.confidentialNotice' | translate }}</span>
+  </p>
+</div>

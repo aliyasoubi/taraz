@@ -7,7 +7,13 @@ import { Notifier } from '../../core/i18n/api-error';
 import type { Account, AccountKind, Doctor } from '../../core/models/api.model';
 import { Api } from '../../core/services/api.service';
 import { ACCOUNT_KINDS } from '../../shared/labels';
-import { TzButton, TzSelectField, TzTextField, type SelectOption } from '../../shared/ui';
+import {
+  TzButton,
+  TzSelectField,
+  TzTextField,
+  markSubmitted,
+  type SelectOption,
+} from '../../shared/ui';
 
 @Component({
   selector: 'tz-doctor-dialog',
@@ -36,7 +42,6 @@ import { TzButton, TzSelectField, TzTextField, type SelectOption } from '../../s
   styles: `
     .fields {
       min-width: min(380px, 80vw);
-      padding-top: var(--tz-space-2) !important;
     }
   `,
 })
@@ -54,7 +59,7 @@ export class DoctorDialog {
 
   protected save(): void {
     if (this.name.invalid) {
-      this.name.markAsTouched();
+      markSubmitted(this.name);
       return;
     }
     this.busy.set(true);
@@ -92,7 +97,7 @@ export class DoctorDialog {
           [control]="form.controls.title"
           [label]="'settings.accountTitle' | translate"
           [hint]="'settings.accountTitleHint' | translate"
-          prefixIcon="account_balance"
+          prefixIcon="building-bank"
         />
         <tz-select-field
           [control]="form.controls.kind"
@@ -120,9 +125,8 @@ export class DoctorDialog {
     .fields {
       display: flex;
       flex-direction: column;
-      gap: var(--tz-space-2);
+      gap: var(--tz-space-4);
       min-width: min(420px, 80vw);
-      padding-top: var(--tz-space-2) !important;
     }
   `,
 })
@@ -150,7 +154,7 @@ export class AccountDialog {
 
   protected save(): void {
     if (this.form.invalid) {
-      this.form.markAllAsTouched();
+      markSubmitted(this.form);
       return;
     }
     const v = this.form.getRawValue();

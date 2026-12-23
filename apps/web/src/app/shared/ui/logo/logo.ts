@@ -2,8 +2,8 @@ import { Component, input } from '@angular/core';
 
 /**
  * The app's mark: a balance beam over a tooth-shaped base — «تراز» means
- * "balance", and every screen is about one. Drawn in the theme's primary
- * colours so it follows light and dark.
+ * "balance", and every screen is about one. White on the brand's
+ * orange, in light and in dark.
  */
 @Component({
   selector: 'tz-logo',
@@ -39,13 +39,13 @@ import { Component, input } from '@angular/core';
       flex: none;
     }
     .tz-logo__tile {
-      fill: var(--mat-sys-primary);
+      fill: var(--tz-brand);
     }
     .tz-logo__mark {
-      stroke: var(--mat-sys-on-primary);
+      stroke: #fff;
     }
     .tz-logo__base {
-      fill: var(--mat-sys-on-primary);
+      fill: #fff;
     }
   `,
 })

@@ -26,11 +26,11 @@ import { balanceTone } from '../labels';
       unicode-bidi: isolate;
     }
     :host(.tz-amount--debt) {
-      color: var(--mat-sys-error);
+      color: var(--tz-danger-ink);
       font-weight: 600;
     }
     :host(.tz-amount--credit) {
-      color: var(--tz-on-success-container);
+      color: var(--tz-success-ink);
       font-weight: 600;
     }
     :host(.tz-amount--settled),

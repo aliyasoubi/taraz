@@ -7,7 +7,7 @@ import { Notifier } from '../../core/i18n/api-error';
 import type { Account, Entry, Payment } from '../../core/models/api.model';
 import { Api } from '../../core/services/api.service';
 import { MoneyPipe } from '../../shared/pipes/money.pipe';
-import { TzButton } from '../../shared/ui';
+import { TzButton, markSubmitted } from '../../shared/ui';
 import { PaymentFields, paymentForm, paymentInput } from './payment-fields';
 
 export interface PaymentDialogData {
@@ -38,7 +38,7 @@ export interface PaymentDialogData {
         @if (!data.payment && data.entry.remaining > 0) {
           <p class="remaining">
             {{ 'payment.remainingHint' | translate: { amount: (data.entry.remaining | money) } }}
-            <tz-button variant="text" icon="done_all" (click)="fillRemaining()">
+            <tz-button variant="text" icon="check" (click)="fillRemaining()">
               {{ 'payment.fillRemaining' | translate }}
             </tz-button>
           </p>
@@ -58,7 +58,6 @@ export interface PaymentDialogData {
   styles: `
     mat-dialog-content {
       min-width: min(560px, 82vw);
-      padding-top: var(--tz-space-2) !important;
     }
     .remaining {
       display: flex;
@@ -85,7 +84,7 @@ export class PaymentDialog {
 
   protected save(): void {
     if (this.form.invalid) {
-      this.form.markAllAsTouched();
+      markSubmitted(this.form);
       return;
     }
     this.busy.set(true);

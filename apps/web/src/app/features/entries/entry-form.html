@@ -12,7 +12,7 @@
 
   <form class="form" [formGroup]="form" (ngSubmit)="save()">
     <!-- 1. The patient -->
-    <tz-surface [title]="'entry.patientSection' | translate" icon="person">
+    <tz-surface [title]="'entry.patientSection' | translate" icon="user">
       @if (chosen(); as p) {
         <div class="chosen">
           <span class="chosen__avatar" aria-hidden="true">{{ p.name.charAt(0) }}</span>
@@ -26,7 +26,7 @@
             </small>
           </span>
           @if (!editing()) {
-            <tz-button variant="text" icon="swap_horiz" (click)="changePatient()">
+            <tz-button variant="text" icon="switch-horizontal" (click)="changePatient()">
               {{ 'entry.changePatient' | translate }}
             </tz-button>
           }
@@ -37,19 +37,19 @@
           [label]="'entry.patient' | translate"
           [hint]="'entry.patientHint' | translate"
           [options]="patientOptions()"
-          prefixIcon="person_search"
+          prefixIcon="user-search"
           (optionSelected)="onPatientPicked($event)"
         />
         @if (newPatientName()) {
           <div class="new-patient">
             <p class="new-patient__label">
-              <mat-icon aria-hidden="true">person_add</mat-icon>
+              <tz-icon name="user-plus" size="1em" />
               {{ 'entry.newPatient' | translate: { name: newPatientName() } }}
             </p>
             <tz-text-field
               [control]="form.controls.patientPhone"
               [label]="'entry.newPatientPhone' | translate"
-              prefixIcon="call"
+              prefixIcon="phone"
               type="tel"
               inputmode="tel"
               [ltr]="true"
@@ -60,7 +60,7 @@
     </tz-surface>
 
     <!-- 2. What the cost was for -->
-    <tz-surface [title]="'entry.costSection' | translate" icon="receipt_long">
+    <tz-surface [title]="'entry.costSection' | translate" icon="price-list">
       <fieldset class="picker">
         <legend>{{ 'entry.category' | translate }}</legend>
         @for (group of groups; track group.value) {
@@ -77,7 +77,7 @@
                   [style.--choice-fg]="'var(--tz-cat-' + c.tint + '-fg)'"
                   (click)="setCategory(c.value)"
                 >
-                  <mat-icon aria-hidden="true">{{ c.icon }}</mat-icon>
+                  <tz-icon [name]="c.icon" size="1em" />
                   <span>{{ c.label | translate }}</span>
                 </button>
               }
@@ -97,7 +97,7 @@
               [attr.aria-pressed]="form.controls.doctorId.value === d.id"
               (click)="setDoctor(d.id)"
             >
-              <mat-icon aria-hidden="true">stethoscope</mat-icon>
+              <tz-icon name="stethoscope" size="1em" />
               <span>{{ d.name }}</span>
             </button>
           }
@@ -119,7 +119,7 @@
       </tz-field-grid>
 
       @if (isDeposit()) {
-        <tz-banner size="compact" icon="savings">{{ 'entry.depositNote' | translate }}</tz-banner>
+        <tz-banner size="compact" icon="coins">{{ 'entry.depositNote' | translate }}</tz-banner>
       }
     </tz-surface>
 
@@ -127,12 +127,12 @@
     @if (!editing()) {
       <tz-surface
         [title]="'entry.paymentsSection' | translate"
-        icon="payments"
+        icon="cash"
         [description]="'entry.paymentsHint' | translate"
       >
         <div class="payments">
           @if (depositsOffer() > 0) {
-            <tz-banner class="deposits" size="compact" icon="savings" role="note">
+            <tz-banner class="deposits" size="compact" icon="coins" role="note">
               {{
                 (useDeposits() ? 'entry.depositsOn' : 'entry.depositsOff')
                   | translate: { amount: (depositsOffer() | money) }
@@ -147,7 +147,7 @@
               <div class="payment-card__head">
                 <strong>{{ 'entry.payment' | translate: { n: i + 1 } }}</strong>
                 <tz-icon-button
-                  icon="close"
+                  icon="x"
                   size="compact"
                   [ariaLabel]="'entry.removePayment' | translate"
                   (click)="removePayment(i)"
@@ -156,7 +156,7 @@
               <tz-payment-fields [form]="group" [accounts]="accounts()" />
             </div>
           }
-          <tz-button variant="stroked" icon="add_card" (click)="addPayment()">
+          <tz-button variant="stroked" icon="credit-card" (click)="addPayment()">
             {{ 'entry.addPayment' | translate }}
           </tz-button>
         </div>
@@ -198,7 +198,7 @@
     </tz-form-actions>
 
     @if (overpaid() && !editing()) {
-      <tz-banner size="compact" tone="warning" icon="info">{{
+      <tz-banner size="compact" tone="warning" icon="info-circle">{{
         'entry.overpaid' | translate
       }}</tz-banner>
     }

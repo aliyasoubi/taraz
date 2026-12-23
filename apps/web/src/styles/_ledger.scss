@@ -26,6 +26,11 @@
 
 .table-wrap {
   overflow-x: auto;
+
+  /* In a card of its own, the rows run closer to its edges than text would. */
+  .tz-surface--flush & {
+    margin-inline: calc(-1 * var(--tz-space-3));
+  }
 }
 
 table.sheet,
@@ -35,15 +40,16 @@ table.mini {
   font: var(--mat-sys-body-medium);
 
   th {
-    padding: 10px 12px;
+    padding: 10px var(--tz-space-2);
     text-align: start;
-    font: var(--mat-sys-label-large);
-    color: var(--mat-sys-on-surface-variant);
+    color: var(--tz-neutral-500);
+    font-size: 0.75rem;
+    font-weight: 600;
     white-space: nowrap;
   }
 
   td {
-    padding: 10px 12px;
+    padding: 10px var(--tz-space-2);
     vertical-align: middle;
   }
 
@@ -54,7 +60,7 @@ table.mini {
   }
 
   .paid {
-    color: var(--tz-on-success-container);
+    color: var(--tz-success-ink);
   }
 }
 
@@ -63,16 +69,16 @@ table.sheet {
     position: sticky;
     top: 0;
     background: var(--tz-card);
-    border-bottom: 1px solid var(--mat-sys-outline-variant);
+    border-bottom: 1px solid var(--tz-neutral-200);
   }
 
   tbody tr {
-    border-bottom: 1px solid color-mix(in srgb, var(--mat-sys-outline-variant) 55%, transparent);
-    transition: background-color 120ms ease;
+    border-bottom: 1px solid var(--tz-neutral-100);
+    transition: background-color var(--tz-duration-short) var(--tz-ease-standard);
   }
 
   tbody tr:hover {
-    background: color-mix(in srgb, var(--mat-sys-primary) 5%, transparent);
+    background: color-mix(in srgb, var(--tz-neutral-100) 55%, transparent);
   }
 
   tbody tr td:first-child {
@@ -80,7 +86,7 @@ table.sheet {
   }
 
   tbody tr.is-payment td:first-child {
-    border-inline-start-color: color-mix(in srgb, var(--tz-on-success-container) 55%, transparent);
+    border-inline-start-color: color-mix(in srgb, var(--tz-success-ink) 55%, transparent);
   }
 
   .who {
@@ -93,14 +99,15 @@ table.sheet {
 
   tfoot td {
     font: var(--mat-sys-title-small);
-    border-top: 1px solid var(--mat-sys-outline-variant);
+    border-top: 1px solid var(--tz-neutral-200);
     background: var(--tz-well);
   }
 
+  /* Wraps before the balance beside it is pushed out of view. */
   .route {
-    white-space: nowrap;
+    min-inline-size: 120px;
 
-    mat-icon {
+    tz-icon {
       font-size: var(--tz-icon-xs);
       vertical-align: -3px;
       margin-inline: 4px;
@@ -120,7 +127,7 @@ table.mini {
   }
 
   tbody tr + tr td {
-    border-top: 1px solid color-mix(in srgb, var(--mat-sys-outline-variant) 55%, transparent);
+    border-top: 1px solid var(--tz-neutral-100);
   }
 }
 
@@ -130,8 +137,7 @@ table.mini {
   text-decoration: none;
 
   &:hover {
-    color: var(--mat-sys-primary);
-    text-decoration: underline;
+    color: var(--tz-brand-strong);
   }
 }
 
@@ -175,7 +181,7 @@ ul.people {
     font: var(--mat-sys-body-medium);
 
     .paid {
-      color: var(--tz-on-success-container);
+      color: var(--tz-success-ink);
     }
   }
 
@@ -185,7 +191,7 @@ ul.people {
     gap: 4px;
     font: var(--mat-sys-body-small);
 
-    mat-icon {
+    tz-icon {
       font-size: var(--tz-icon-xs);
     }
   }
@@ -200,22 +206,26 @@ ul.people {
   padding: var(--tz-space-3) var(--tz-space-4);
   color: inherit;
   text-decoration: none;
-  transition: transform 160ms var(--tz-ease-standard);
+  transition:
+    box-shadow var(--tz-duration-medium) var(--tz-ease-standard),
+    translate var(--tz-duration-long) var(--tz-ease-spring);
 
   &:hover {
-    transform: translateY(-1px);
+    translate: 0 -2px;
+    box-shadow: var(--tz-shadow-md);
   }
 
   &__rank {
     display: grid;
     place-items: center;
     flex: none;
-    inline-size: 32px;
-    block-size: 32px;
-    border-radius: 50%;
-    background: var(--mat-sys-error-container);
-    color: var(--mat-sys-on-error-container);
-    font: var(--mat-sys-label-large);
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--tz-danger) 10%, var(--tz-surface));
+    color: var(--tz-danger-ink);
+    font-size: 0.875rem;
+    font-weight: 700;
   }
 
   &__name {

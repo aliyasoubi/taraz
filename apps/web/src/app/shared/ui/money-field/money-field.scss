@@ -1,0 +1,59 @@
+@use '../../../../styles/field';
+
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.mf__label {
+  @include field.label;
+}
+
+.mf__box {
+  @include field.box;
+}
+
+.mf__box--invalid {
+  @include field.box-invalid;
+}
+
+.mf__control {
+  @include field.control;
+
+  font-feature-settings: var(--tz-font-numeric);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+
+  &::placeholder {
+    font-weight: 400;
+  }
+}
+
+.mf__unit {
+  flex: 0 0 auto;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.8125rem;
+}
+
+.mf__message-slot {
+  @include field.message-slot;
+}
+
+/* The amount in words: how a missing zero is caught, so it reads in the accent. */
+.mf__message {
+  @include field.message;
+
+  color: var(--tz-brand-strong);
+}
+
+.mf__message--error {
+  @include field.message-error;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mf__box,
+  .mf__message-slot,
+  .mf__message {
+    transition-duration: 0ms;
+  }
+}

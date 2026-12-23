@@ -1,4 +1,5 @@
-import type { ValidationErrors } from '@angular/forms';
+import type { AbstractControl, ValidationErrors } from '@angular/forms';
+import type { SubscriptSizing } from '@angular/material/form-field';
 import type { TranslateService } from '@ngx-translate/core';
 
 /**
@@ -57,6 +58,24 @@ function defaultMessage(key: string, error: unknown, i18n: TranslateService): st
 }
 
 /**
+ * Room for a field's hint/error line. `sizing` is what the field keeps while
+ * nothing shows: a line (`fixed`), so an error appearing on blur does not push
+ * the form down, or none (`dynamic`), for a field down a list row. While a
+ * hint or an error is showing it is `dynamic`: the same height for one line,
+ * and a message too long for it wraps below rather than running over the
+ * field underneath. An error shows once its field is touched; a refused save
+ * marks every field touched.
+ */
+export function subscriptSizing(
+  control: AbstractControl | null,
+  hint: string | null,
+  sizing: SubscriptSizing = 'fixed',
+): SubscriptSizing {
+  const showing = !!hint || !!(control?.invalid && control.touched);
+  return showing ? 'dynamic' : sizing;
+}
+
+/**
  * The message to show for a control's current error, if any.
  *
  * `overrides` lets one call site give a validator key field-specific wording
@@ -72,4 +91,25 @@ export function firstErrorMessage(
   const key = Object.keys(errors)[0];
   if (!key) return null;
   return overrides[key] ?? defaultMessage(key, errors[key], i18n) ?? null;
+}
+
+/**
+ * A field's hint lives inside its box. With no example of its own, the hint
+ * is the placeholder while the field is empty, and a quiet note at the box's
+ * end once it has a value. Beside an example placeholder (a date's
+ * 1368/05/12) it is that note from the start. Only an error opens a line
+ * under the field.
+ */
+export function placeholderWithHint(placeholder: string, hint: string | null): string {
+  return placeholder || hint || '';
+}
+
+/** Whether the hint shows as a note at the box's end rather than as the placeholder. */
+export function hintAsNote(placeholder: string, hint: string | null, value: unknown): boolean {
+  return !!hint && (!!placeholder || hasText(value));
+}
+
+/** Whether a control holds something worth keeping the in-box hint beside. */
+export function hasText(value: unknown): boolean {
+  return value !== null && value !== undefined && String(value).trim() !== '';
 }

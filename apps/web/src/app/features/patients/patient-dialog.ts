@@ -6,7 +6,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Notifier } from '../../core/i18n/api-error';
 import type { PatientSummary } from '../../core/models/api.model';
 import { Api } from '../../core/services/api.service';
-import { TzButton, TzTextareaField, TzTextField } from '../../shared/ui';
+import { TzButton, TzTextareaField, TzTextField, markSubmitted } from '../../shared/ui';
 
 export interface PatientDialogData {
   patient?: { id: string; name: string; phone: string | null; note: string | null };
@@ -33,12 +33,12 @@ export interface PatientDialogData {
         <tz-text-field
           [control]="form.controls.name"
           [label]="'patient.name' | translate"
-          prefixIcon="person"
+          prefixIcon="user"
         />
         <tz-text-field
           [control]="form.controls.phone"
           [label]="'patient.phone' | translate"
-          prefixIcon="call"
+          prefixIcon="phone"
           type="tel"
           inputmode="tel"
           [ltr]="true"
@@ -61,9 +61,8 @@ export interface PatientDialogData {
     .fields {
       display: flex;
       flex-direction: column;
-      gap: var(--tz-space-2);
+      gap: var(--tz-space-4);
       min-width: min(420px, 80vw);
-      padding-top: var(--tz-space-2) !important;
     }
   `,
 })
@@ -88,7 +87,7 @@ export class PatientDialog {
 
   protected save(): void {
     if (this.form.invalid) {
-      this.form.markAllAsTouched();
+      markSubmitted(this.form);
       return;
     }
     const { name, phone, note } = this.form.getRawValue();

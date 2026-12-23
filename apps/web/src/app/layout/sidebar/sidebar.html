@@ -1,0 +1,88 @@
+<aside class="sidebar">
+  <div class="sidebar__head">
+    <a class="sidebar__brand" routerLink="/month" [attr.aria-label]="'app.title' | translate">
+      <span class="sidebar__mark"><tz-logo [size]="40" /></span>
+      <span class="sidebar__name sidebar__fade">{{ 'app.title' | translate }}</span>
+    </a>
+    @if (canCollapse()) {
+      <button
+        type="button"
+        class="sidebar__tool sidebar__toggle"
+        (click)="collapseToggle.emit()"
+        [attr.aria-label]="(collapsed() ? 'app.expandMenu' : 'app.collapseMenu') | translate"
+        [attr.aria-expanded]="!collapsed()"
+        [attr.data-tip]="(collapsed() ? 'app.expandMenu' : 'app.collapseMenu') | translate"
+      >
+        <tz-icon
+          [name]="collapsed() ? 'layout-sidebar-right-expand' : 'layout-sidebar-right-collapse'"
+          [size]="20"
+        />
+      </button>
+    }
+  </div>
+
+  <!-- The work the app is opened for, first in the sidebar whatever its width. -->
+  <a
+    class="sidebar__new"
+    routerLink="/entries/new"
+    [attr.aria-label]="'app.newEntry' | translate"
+    [attr.data-tip]="collapsed() ? ('app.newEntry' | translate) : null"
+  >
+    <tz-icon name="plus" [size]="20" [stroke]="2" />
+    <span class="sidebar__label sidebar__fade">{{ 'app.newEntry' | translate }}</span>
+  </a>
+
+  <nav #navEl class="sidebar__nav" [attr.aria-label]="'app.mainSections' | translate">
+    <!-- One white card for the page you are on, gliding to the next one rather than jumping. -->
+    <span
+      class="sidebar__pill"
+      aria-hidden="true"
+      [class.is-shown]="pill().shown"
+      [class.is-instant]="pill().instant"
+      [style.translate]="'0 ' + pill().top + 'px'"
+      [style.block-size.px]="pill().height"
+    ></span>
+    <div class="sidebar__group">
+      @for (item of nav; track item.path) {
+        <a
+          class="sidebar__link"
+          [routerLink]="item.path"
+          routerLinkActive="is-active"
+          ariaCurrentWhenActive="page"
+          [attr.data-tip]="collapsed() ? (item.label | translate) : null"
+        >
+          <tz-icon class="sidebar__icon" [name]="item.icon" [size]="20" />
+          <span class="sidebar__label sidebar__fade">{{ item.label | translate }}</span>
+        </a>
+      }
+    </div>
+  </nav>
+
+  <div class="sidebar__foot">
+    <button
+      type="button"
+      class="shell__user"
+      [class.is-open]="userMenuOpen()"
+      (click)="userMenuOpen.set(!userMenuOpen())"
+      [attr.aria-expanded]="userMenuOpen()"
+      aria-haspopup="menu"
+      [attr.aria-label]="'app.userAccount' | translate"
+    >
+      <tz-avatar size="small" tone="primary" [name]="auth.user()?.fullName ?? ''" />
+      <span class="shell__identity sidebar__fade">
+        <strong>{{ auth.user()?.fullName }}</strong>
+        <small class="ltr-nums">{{ auth.user()?.username }}</small>
+      </span>
+      <tz-icon class="shell__chevron sidebar__fade" name="chevron-down" [size]="16" />
+    </button>
+
+    @if (userMenuOpen()) {
+      <div class="user-menu" role="menu" animate.enter="pop-in" animate.leave="pop-out">
+        <button class="user-menu__item" role="menuitem" type="button" (click)="logout()">
+          <tz-icon name="logout" [size]="18" />
+          <span>{{ 'app.logout' | translate }}</span>
+        </button>
+      </div>
+    }
+  </div>
+</aside>
