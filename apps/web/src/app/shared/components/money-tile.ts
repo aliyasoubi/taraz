@@ -1,9 +1,9 @@
 import { Component, computed, input } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { compactMoney, formatMoney } from '../lib/money';
+import { TzIcon } from '../ui/icon/icon';
+import type { LineIconName } from '../ui/icon/line-icons';
 
 /**
  * A month total at a glance: «۲۷٫۹ میلیارد» large, the exact rials beneath.
@@ -12,9 +12,9 @@ import { compactMoney, formatMoney } from '../lib/money';
 @Component({
   selector: 'tz-money-tile',
   standalone: true,
-  imports: [MatIconModule, MatTooltipModule, TranslatePipe],
+  imports: [TranslatePipe, TzIcon],
   template: `
-    <mat-icon class="tile__icon" aria-hidden="true">{{ icon() }}</mat-icon>
+    <span class="tile__icon"><tz-icon [name]="icon()" /></span>
     <span class="tile__value">
       {{ parts().value }}
       @if (parts().unitKey; as unit) {
@@ -32,61 +32,73 @@ import { compactMoney, formatMoney } from '../lib/money';
     '[class.tile--good]': "tone() === 'good' && value() > 0",
   },
   styles: `
-    @use '../../../styles/surface';
-
+    /* The dashboard tile of patient-book: a tinted icon, the number large, what it is. */
     :host {
-      @include surface.outlined;
+      --_tone: var(--tz-neutral-600);
+      --_ink: var(--tz-graphite);
 
       display: flex;
       flex-direction: column;
       gap: 2px;
       min-width: 0;
-      padding: var(--tz-space-4);
+      padding: var(--tz-space-4) var(--tz-space-5);
+      border: 1px solid var(--tz-card-border);
+      border-radius: 20px;
+      background: var(--tz-card);
+      box-shadow: var(--tz-shadow-sm);
+    }
+    :host(.tile--warn) {
+      --_tone: var(--tz-danger);
+      --_ink: var(--tz-danger-ink);
+    }
+    :host(.tile--good) {
+      --_tone: var(--tz-success);
+      --_ink: var(--tz-success-ink);
     }
     .tile__icon {
-      font-size: var(--tz-icon-md);
-      color: var(--mat-sys-primary);
-      margin-block-end: var(--tz-space-1);
+      display: inline-grid;
+      place-items: center;
+      inline-size: 40px;
+      block-size: 40px;
+      margin-block-end: var(--tz-space-2);
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--_tone) 11%, var(--tz-surface));
+      color: var(--_tone);
     }
     .tile__value {
-      font: var(--mat-sys-headline-medium);
-      font-weight: 700;
+      color: var(--_ink);
+      font-size: 1.75rem;
+      font-weight: 800;
       font-feature-settings: var(--tz-font-numeric);
-      line-height: 1.2;
+      line-height: 1.25;
 
       small {
-        font: var(--mat-sys-title-small);
-        color: var(--mat-sys-on-surface-variant);
+        color: var(--tz-neutral-600);
+        font-size: 0.875rem;
+        font-weight: 600;
       }
     }
     .tile__label {
-      font: var(--mat-sys-title-small);
-      color: var(--mat-sys-on-surface);
+      color: var(--tz-neutral-600);
+      font-size: 0.875rem;
+      font-weight: 600;
     }
     .tile__exact {
-      font: var(--mat-sys-body-small);
-      color: var(--mat-sys-on-surface-variant);
+      color: var(--tz-neutral-500);
+      font-size: 0.75rem;
       font-feature-settings: var(--tz-font-numeric);
-    }
-    :host(.tile--warn) {
-      .tile__icon,
-      .tile__value {
-        color: var(--mat-sys-error);
-      }
-    }
-    :host(.tile--good) {
-      .tile__icon,
-      .tile__value {
-        color: var(--tz-on-success-container);
-      }
     }
     @media (max-width: 600px) {
       :host {
-        padding: var(--tz-space-3);
+        padding: var(--tz-space-3) var(--tz-space-4);
+      }
+      .tile__icon {
+        inline-size: 32px;
+        block-size: 32px;
+        border-radius: 10px;
       }
       .tile__value {
-        font: var(--mat-sys-headline-small);
-        font-weight: 700;
+        font-size: 1.375rem;
       }
     }
   `,
@@ -94,7 +106,7 @@ import { compactMoney, formatMoney } from '../lib/money';
 export class MoneyTile {
   readonly value = input.required<number>();
   readonly label = input.required<string>();
-  readonly icon = input.required<string>();
+  readonly icon = input.required<LineIconName>();
   readonly tone = input<'neutral' | 'warn' | 'good'>('neutral');
   /** A count of people, not rials. */
   readonly count = input(false);

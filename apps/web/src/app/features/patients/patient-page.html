@@ -13,7 +13,7 @@
       (back)="back()"
     >
       <tz-button
-        icon="add"
+        icon="plus"
         [link]="['/entries/new']"
         [queryParams]="{ patient: p.id }"
         [collapseBelow]="600"
@@ -21,17 +21,17 @@
         {{ 'patient.newEntry' | translate }}
       </tz-button>
       <tz-icon-button
-        icon="more_vert"
+        icon="dots-vertical"
         [menu]="patientMenu"
         [ariaLabel]="'patient.menu' | translate"
       />
       <mat-menu #patientMenu="matMenu" xPosition="before">
         <button mat-menu-item type="button" (click)="edit()">
-          <mat-icon aria-hidden="true">edit</mat-icon>
+          <tz-icon matMenuItemIcon name="pencil" />
           <span>{{ 'patient.edit' | translate }}</span>
         </button>
         <button mat-menu-item type="button" class="danger" (click)="remove()">
-          <mat-icon aria-hidden="true">delete</mat-icon>
+          <tz-icon matMenuItemIcon name="trash" />
           <span>{{ 'patient.delete' | translate }}</span>
         </button>
       </mat-menu>
@@ -39,18 +39,18 @@
 
     <section class="tiles">
       <tz-money-tile
-        icon="receipt_long"
+        icon="price-list"
         [value]="p.charged"
         [label]="'patient.charged' | translate"
       />
       <tz-money-tile
-        icon="payments"
+        icon="cash"
         tone="good"
         [value]="p.paid"
         [label]="'patient.paid' | translate"
       />
       <tz-money-tile
-        [icon]="p.balance > 0 ? 'trending_down' : p.balance < 0 ? 'savings' : 'task_alt'"
+        [icon]="p.balance > 0 ? 'trending-down' : p.balance < 0 ? 'coins' : 'circle-check'"
         [tone]="p.balance > 0 ? 'warn' : 'neutral'"
         [value]="p.balance < 0 ? -p.balance : p.balance"
         [label]="('patient.balance' | translate) + ' · ' + (balanceLabel(p.balance) | translate)"
@@ -58,7 +58,7 @@
     </section>
 
     @if (p.note) {
-      <p class="note"><mat-icon aria-hidden="true">sticky_note_2</mat-icon>{{ p.note }}</p>
+      <p class="note"><tz-icon name="note" size="1em" />{{ p.note }}</p>
     }
 
     <h2 class="section-title">{{ 'patient.entries' | translate }}</h2>
@@ -70,23 +70,23 @@
           <span class="entry__date">{{ entry.date | jday }}</span>
           @if (entry.doctor) {
             <span class="entry__doctor">
-              <mat-icon aria-hidden="true">stethoscope</mat-icon>{{ entry.doctor.name }}
+              <tz-icon name="stethoscope" size="1em" />{{ entry.doctor.name }}
             </span>
           }
           <span class="spacer"></span>
           <tz-icon-button
-            icon="more_vert"
+            icon="dots-vertical"
             size="compact"
             [menu]="entryMenu"
             [ariaLabel]="'entry.menu' | translate"
           />
           <mat-menu #entryMenu="matMenu" xPosition="before">
             <a mat-menu-item [routerLink]="['/entries', entry.id, 'edit']">
-              <mat-icon aria-hidden="true">edit</mat-icon>
+              <tz-icon matMenuItemIcon name="pencil" />
               <span>{{ 'entry.edit' | translate }}</span>
             </a>
             <button mat-menu-item type="button" (click)="removeEntry(entry)">
-              <mat-icon aria-hidden="true">delete</mat-icon>
+              <tz-icon matMenuItemIcon name="trash" />
               <span>{{ 'entry.delete' | translate }}</span>
             </button>
           </mat-menu>
@@ -118,7 +118,7 @@
         <ul class="payments">
           @for (payment of entry.payments; track payment.id) {
             <li class="payment">
-              <mat-icon class="payment__icon" aria-hidden="true">south_west</mat-icon>
+              <tz-icon class="payment__icon" name="arrow-down-left" size="1em" />
               <div class="payment__body">
                 <div class="payment__line">
                   <tz-amount class="payment__amount" [value]="payment.amount" />
@@ -132,23 +132,23 @@
                   @if (payment.source) {
                     <span>({{ payment.source }})</span>
                   }
-                  <mat-icon aria-hidden="true">arrow_back</mat-icon>
+                  <tz-icon name="arrow-left" size="1em" />
                   <span>{{ payment.account?.title ?? ('payment.noAccount' | translate) }}</span>
                 </div>
               </div>
               <tz-icon-button
-                icon="more_horiz"
+                icon="dots"
                 size="compact"
                 [menu]="paymentMenu"
                 [ariaLabel]="'payment.edit' | translate"
               />
               <mat-menu #paymentMenu="matMenu" xPosition="before">
                 <button mat-menu-item type="button" (click)="editPayment(entry, payment)">
-                  <mat-icon aria-hidden="true">edit</mat-icon>
+                  <tz-icon matMenuItemIcon name="pencil" />
                   <span>{{ 'payment.edit' | translate }}</span>
                 </button>
                 <button mat-menu-item type="button" (click)="removePayment(payment)">
-                  <mat-icon aria-hidden="true">delete</mat-icon>
+                  <tz-icon matMenuItemIcon name="trash" />
                   <span>{{ 'payment.delete' | translate }}</span>
                 </button>
               </mat-menu>
@@ -159,11 +159,11 @@
         </ul>
 
         <div class="entry__actions">
-          <tz-button variant="text" icon="add_card" (click)="addPayment(entry)">
+          <tz-button variant="text" icon="credit-card" (click)="addPayment(entry)">
             {{ 'payment.add' | translate }}
           </tz-button>
           @if (depositsFor(entry) > 0) {
-            <tz-button variant="text" icon="savings" (click)="applyDeposits(entry)">
+            <tz-button variant="text" icon="coins" (click)="applyDeposits(entry)">
               {{ 'entry.applyDeposits' | translate }}
             </tz-button>
           }
@@ -171,7 +171,7 @@
       </tz-surface>
     } @empty {
       <tz-empty-state
-        icon="receipt_long"
+        icon="price-list"
         [title]="'patient.emptyTitle' | translate"
         [hint]="'patient.emptyHint' | translate"
       />

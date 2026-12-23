@@ -1,9 +1,10 @@
 import type { AccountKind, Category } from '../core/models/api.model';
+import type { LineIconName } from './ui/icon/line-icons';
 
 export interface CategoryInfo {
   value: Category;
   label: string;
-  icon: string;
+  icon: LineIconName;
   /** A `--tz-cat-*` tint: the label carries the meaning, the colour only groups. */
   tint: 'sky' | 'teal' | 'violet' | 'sand' | 'green' | 'plum' | 'indigo';
   group: 'treatment' | 'deposit' | 'products';
@@ -14,37 +15,37 @@ export const CATEGORIES: readonly CategoryInfo[] = [
   {
     value: 'treatment',
     label: 'category.treatment',
-    icon: 'dentistry',
+    icon: 'dental',
     tint: 'sky',
     group: 'treatment',
   },
   {
     value: 'implant',
     label: 'category.implant',
-    icon: 'hardware',
+    icon: 'tooth-implant',
     tint: 'indigo',
     group: 'treatment',
   },
-  { value: 'deposit', label: 'category.deposit', icon: 'savings', tint: 'sand', group: 'deposit' },
+  { value: 'deposit', label: 'category.deposit', icon: 'coins', tint: 'sand', group: 'deposit' },
   {
     value: 'toothbrush',
     label: 'category.toothbrush',
-    icon: 'brush',
+    icon: 'toothbrush',
     tint: 'teal',
     group: 'products',
   },
   {
     value: 'toothpaste',
     label: 'category.toothpaste',
-    icon: 'sanitizer',
+    icon: 'toothpaste',
     tint: 'green',
     group: 'products',
   },
-  { value: 'floss', label: 'category.floss', icon: 'gesture', tint: 'violet', group: 'products' },
+  { value: 'floss', label: 'category.floss', icon: 'floss', tint: 'violet', group: 'products' },
   {
     value: 'waterjet',
     label: 'category.waterjet',
-    icon: 'water_drop',
+    icon: 'droplet',
     tint: 'plum',
     group: 'products',
   },
@@ -62,15 +63,15 @@ export function categoryInfo(category: Category): CategoryInfo {
   return BY_VALUE.get(category) ?? CATEGORIES[0];
 }
 
-export const ACCOUNT_KINDS: readonly { value: AccountKind; label: string; icon: string }[] = [
-  { value: 'bank', label: 'accountKind.bank', icon: 'account_balance' },
-  { value: 'pos', label: 'accountKind.pos', icon: 'point_of_sale' },
-  { value: 'cash', label: 'accountKind.cash', icon: 'payments' },
-  { value: 'person', label: 'accountKind.person', icon: 'person' },
+export const ACCOUNT_KINDS: readonly { value: AccountKind; label: string; icon: LineIconName }[] = [
+  { value: 'bank', label: 'accountKind.bank', icon: 'building-bank' },
+  { value: 'pos', label: 'accountKind.pos', icon: 'card-terminal' },
+  { value: 'cash', label: 'accountKind.cash', icon: 'cash' },
+  { value: 'person', label: 'accountKind.person', icon: 'user' },
 ];
 
-export function accountKindIcon(kind: AccountKind | null): string {
-  return ACCOUNT_KINDS.find((k) => k.value === kind)?.icon ?? 'help';
+export function accountKindIcon(kind: AccountKind | null): LineIconName {
+  return ACCOUNT_KINDS.find((k) => k.value === kind)?.icon ?? 'info-circle';
 }
 
 /** How a balance reads: owes, in credit, or settled. */

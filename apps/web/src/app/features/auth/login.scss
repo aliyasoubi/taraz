@@ -1,0 +1,394 @@
+@use '../../../styles/brand';
+
+/*
+ * Sign-in, after the best of them (Linear, Vercel, Apple): one narrow
+ * column in the middle of a quiet page — the mark, a one-line heading, and
+ * one question at a time, the username and then the password.
+ *
+ * Spacing runs on the 4-step scale (`--tz-space-*`: 4 · 8 · 12 · 16 · 24 · 32).
+ *
+ * Motion, all of it soft:
+ * - two hairline rings turn behind the column, a dot riding each;
+ * - the form rises on arrival and slides horizontally between steps;
+ * - the subtitle moves down on continue and up on back;
+ * - rejected credentials nudge the column once.
+ */
+
+$column: 320px;
+$narrow: 600px;
+
+/* ── Keyframes ───────────────────────────────────────────────────── */
+
+@keyframes login-rise {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+@keyframes login-ring-in {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+
+@keyframes login-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes login-shake {
+  15%,
+  55% {
+    translate: -8px 0;
+  }
+  35%,
+  75% {
+    translate: 4px 0;
+  }
+  90% {
+    translate: -4px 0;
+  }
+}
+
+/* ── Page ────────────────────────────────────────────────────────── */
+
+.login {
+  @include brand.light-screen;
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-block-size: 100dvh;
+  padding: 72px var(--tz-space-5) 96px;
+  overflow: hidden;
+}
+
+/* ── Orbits ──────────────────────────────────────────────────────── */
+
+.login__orbits {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.login__orbit {
+  position: relative;
+  grid-area: 1 / 1;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--tz-graphite) 9%, transparent);
+  border-radius: 50%;
+  animation:
+    login-ring-in 1400ms var(--tz-ease-emphasized) backwards,
+    login-turn 60s linear infinite;
+
+  /* The rider: a dot on the ring's edge, carried round by the ring's turn. Physical sides, as it turns anyway. */
+  i {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    inline-size: 8px;
+    block-size: 8px;
+    margin: -4px 0 0 -4px;
+    border-radius: 50%;
+    background: var(--tz-brand);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--tz-brand) 14%, transparent);
+  }
+}
+
+.login__orbit--inner {
+  inline-size: min(520px, 118vw);
+}
+
+.login__orbit--outer {
+  inline-size: min(820px, 190vw);
+  animation-duration: 1400ms, 110s;
+  animation-direction: normal, reverse;
+  animation-delay: 150ms, 0s;
+
+  i {
+    inline-size: 4px;
+    block-size: 4px;
+    margin: -2px 0 0 -2px;
+    background: var(--tz-graphite);
+    box-shadow: none;
+    opacity: 0.5;
+  }
+}
+
+/* ── Column ──────────────────────────────────────────────────────── */
+
+.login__column {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  max-inline-size: $column;
+
+  &.is-shaking {
+    animation: login-shake var(--tz-duration-extra-long) var(--tz-ease-standard);
+  }
+}
+
+/* The mark, lifted like an app icon. */
+.login__brand {
+  display: inline-grid;
+  place-items: center;
+  align-self: center;
+  inline-size: 72px;
+  block-size: 72px;
+  margin-block-end: var(--tz-space-6);
+  border-radius: 22px;
+  box-shadow: var(--tz-shadow-md);
+  transition:
+    transform var(--tz-duration-extra-long) var(--tz-ease-spring),
+    box-shadow var(--tz-duration-long) var(--tz-ease-standard);
+
+  &:hover {
+    transform: rotate(-6deg) scale(1.04);
+    box-shadow: var(--tz-shadow-lg);
+  }
+}
+
+.login__heads {
+  margin-block-end: var(--tz-space-6);
+  text-align: center;
+}
+
+.login__title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.login__subtitles {
+  overflow: clip;
+}
+
+.login__subtitle {
+  grid-area: 1 / 1;
+  align-self: center;
+  margin: var(--tz-space-1) 0 0;
+  font: var(--mat-sys-body-medium);
+  line-height: 1.8;
+  color: var(--tz-neutral-600);
+  transition:
+    opacity var(--tz-duration-medium) var(--tz-ease-standard),
+    translate var(--tz-duration-long) var(--tz-ease-emphasized);
+
+  &:not(.is-active) {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &[data-pos='next'] {
+    translate: 0 -12px;
+  }
+
+  &[data-pos='past'] {
+    translate: 0 12px;
+  }
+}
+
+/* ── Steps ───────────────────────────────────────────────────────── */
+
+.login__form {
+  animation: login-rise 700ms var(--tz-ease-emphasized) backwards;
+}
+
+/*
+ * The steps share one grid cell.
+ * `minmax(0, 1fr)` holds the column at its width: an `auto` track
+ * would grow to the longest unbreakable thing inside — a long username in
+ * the chip — and drag every field wider with it.
+ */
+.login__stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.login__fields {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  gap: var(--tz-space-4);
+  transition:
+    opacity var(--tz-duration-long) var(--tz-ease-standard),
+    translate var(--tz-duration-extra-long) var(--tz-ease-emphasized),
+    filter var(--tz-duration-long) var(--tz-ease-standard);
+
+  &:not(.is-active) {
+    opacity: 0;
+    filter: blur(2px);
+    pointer-events: none;
+  }
+
+  &[data-pos='past'] {
+    translate: 48px 0;
+  }
+
+  &[data-pos='next'] {
+    translate: -48px 0;
+  }
+}
+
+/* ── Who is signing in ───────────────────────────────────────────── */
+
+.login__who {
+  display: flex;
+  align-items: center;
+  gap: var(--tz-space-3);
+  min-block-size: 56px;
+  padding: var(--tz-space-1) var(--tz-space-2) var(--tz-space-1) var(--tz-space-2);
+  border: 1px solid var(--tz-neutral-200);
+  border-radius: 999px;
+  background: var(--tz-surface);
+  box-shadow: var(--tz-shadow-sm);
+}
+
+.login__avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--tz-brand) 14%, var(--tz-surface));
+  color: var(--tz-brand-strong);
+  /*
+   * Optically centred: Inter, trimmed to the capital's own height, so the box
+   * is the letter rather than a line box with descender room below it.
+   */
+  font-family: var(--tz-font-latin);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  text-box: trim-both cap alphabetic;
+}
+
+.login__who-name {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--tz-font-latin);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-align: end;
+}
+
+.login__change {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tz-neutral-600);
+  cursor: pointer;
+  transition:
+    background-color var(--tz-duration-short) var(--tz-ease-standard),
+    color var(--tz-duration-short) var(--tz-ease-standard),
+    transform var(--tz-duration-long) var(--tz-ease-spring);
+
+  &:hover:not(:disabled) {
+    background: var(--tz-neutral-200);
+    color: var(--tz-graphite);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tz-brand);
+    outline-offset: 2px;
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.9);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+}
+
+.login__caps-lock {
+  margin: 0;
+  padding-inline: var(--tz-space-3);
+  font: var(--mat-sys-body-small);
+  line-height: 1.6;
+  color: var(--mat-sys-on-surface-variant);
+
+  &:not(:empty) {
+    margin-block-start: var(--tz-space-2);
+  }
+}
+
+.login__cta {
+  margin-top: var(--tz-space-4);
+}
+
+/* ── Footer ──────────────────────────────────────────────────────── */
+
+.login__notice {
+  animation: login-rise 700ms 1060ms var(--tz-ease-emphasized) backwards;
+  position: absolute;
+  inset-block-end: calc(var(--tz-space-5) + env(safe-area-inset-bottom));
+  inset-inline: var(--tz-space-5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tz-space-2);
+  margin: 0;
+  font: var(--mat-sys-body-small);
+  line-height: 1.7;
+  text-align: center;
+  color: var(--tz-neutral-600);
+
+  tz-icon {
+    color: var(--tz-neutral-400);
+  }
+
+  @media (max-width: $narrow) {
+    align-items: flex-start;
+    text-align: start;
+
+    tz-icon {
+      margin-block-start: var(--tz-space-1);
+    }
+  }
+}
+
+/* ── Reduced motion ──────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .login__form,
+  .login__notice,
+  .login__orbit,
+  .login__column.is-shaking {
+    animation: none;
+  }
+
+  .login__brand,
+  .login__change {
+    transition-duration: 0ms;
+  }
+
+  .login__subtitle[data-pos],
+  .login__fields[data-pos] {
+    transition: none;
+    translate: none;
+  }
+}

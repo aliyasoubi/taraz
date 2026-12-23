@@ -22,33 +22,34 @@
 
   <div class="switcher" role="group" [attr.aria-label]="'monthPage.pick' | translate">
     <tz-icon-button
-      icon="chevron_right"
+      icon="chevron-right"
       [ariaLabel]="'monthPage.previous' | translate"
       (click)="step(-1)"
     />
     <button type="button" class="switcher__month" [matMenuTriggerFor]="monthMenu">
-      <mat-icon aria-hidden="true">calendar_month</mat-icon>
+      <tz-icon name="calendar" size="1em" />
       <span>{{ monthLabel(month()) }}</span>
-      <mat-icon aria-hidden="true">expand_more</mat-icon>
+      <tz-icon name="chevron-down" size="1em" />
     </button>
     <tz-icon-button
-      icon="chevron_left"
+      icon="chevron-left"
       [ariaLabel]="'monthPage.next' | translate"
       (click)="step(1)"
     />
     @if (!isThisMonth()) {
-      <tz-button variant="text" icon="today" (click)="go(thisMonth)">
+      <tz-button variant="text" icon="calendar-check" (click)="go(thisMonth)">
         {{ 'monthPage.thisMonth' | translate }}
       </tz-button>
     }
     <mat-menu #monthMenu="matMenu">
       @for (option of months(); track option.year * 100 + option.month) {
         <button mat-menu-item type="button" (click)="go(option)">
-          <mat-icon aria-hidden="true">{{
-            option.year === month().year && option.month === month().month
-              ? 'check'
-              : 'calendar_today'
-          }}</mat-icon>
+          <tz-icon
+            matMenuItemIcon
+            [name]="
+              option.year === month().year && option.month === month().month ? 'check' : 'calendar'
+            "
+          />
           <span>{{ monthLabel(option) }}</span>
         </button>
       }
@@ -60,24 +61,24 @@
   } @else if (report(); as r) {
     <section class="tiles">
       <tz-money-tile
-        icon="receipt_long"
+        icon="price-list"
         [value]="r.totals.charged"
         [label]="'monthPage.charged' | translate"
       />
       <tz-money-tile
-        icon="payments"
+        icon="cash"
         tone="good"
         [value]="r.totals.paid"
         [label]="'monthPage.paid' | translate"
       />
       <tz-money-tile
-        icon="trending_down"
+        icon="trending-down"
         tone="warn"
         [value]="r.totals.debt"
         [label]="'monthPage.debt' | translate"
       />
       <tz-money-tile
-        icon="person_alert"
+        icon="users"
         tone="warn"
         [count]="true"
         [value]="r.totals.debtors"
@@ -105,7 +106,7 @@
       @case ('rows') {
         @if (!r.rows.length) {
           <tz-empty-state
-            icon="event_note"
+            icon="inbox"
             [title]="'monthPage.emptyTitle' | translate"
             [hint]="'monthPage.emptyHint' | translate"
           />
@@ -141,7 +142,7 @@
                   </div>
                   @if (row.kind === 'payment') {
                     <div class="card__route muted">
-                      <mat-icon aria-hidden="true">swap_horiz</mat-icon>
+                      <tz-icon name="switch-horizontal" size="1em" />
                       {{ row.payerName ?? ('payment.patientPaid' | translate) }}
                       @if (row.source) {
                         · {{ row.source }}
@@ -192,7 +193,7 @@
                           @if (row.source) {
                             <small class="muted">({{ row.source }})</small>
                           }
-                          <mat-icon aria-hidden="true">arrow_back</mat-icon>
+                          <tz-icon name="arrow-left" size="1em" />
                           <span>{{ row.accountTitle ?? ('payment.noAccount' | translate) }}</span>
                         }
                       </td>
@@ -218,7 +219,7 @@
 
       @case ('accounts') {
         <div class="split">
-          <tz-surface [title]="'monthPage.tabAccounts' | translate" icon="account_balance">
+          <tz-surface [title]="'monthPage.tabAccounts' | translate" icon="building-bank">
             @if (!r.byAccount.length) {
               <p class="muted">{{ 'entry.noPayments' | translate }}</p>
             }
@@ -226,7 +227,7 @@
               @for (a of r.byAccount; track a.accountId) {
                 <li>
                   <div class="bars__head">
-                    <mat-icon aria-hidden="true">{{ accountKindIcon(a.kind) }}</mat-icon>
+                    <tz-icon [name]="accountKindIcon(a.kind)" size="1em" />
                     <strong>{{ a.title ?? ('payment.noAccount' | translate) }}</strong>
                     <span class="muted">× {{ a.count | money }}</span>
                     <span class="spacer"></span>
@@ -241,7 +242,7 @@
             </ul>
           </tz-surface>
 
-          <tz-surface [title]="'monthPage.byCategory' | translate" icon="category">
+          <tz-surface [title]="'monthPage.byCategory' | translate" icon="folder">
             <table class="mini">
               <thead>
                 <tr>
@@ -280,7 +281,7 @@
                 @for (d of r.byDoctor; track d.doctorId) {
                   <tr>
                     <td>
-                      <mat-icon class="inline-icon" aria-hidden="true">stethoscope</mat-icon>
+                      <tz-icon class="inline-icon" name="stethoscope" size="1em" />
                       {{ d.name ?? ('entry.noDoctor' | translate) }}
                     </td>
                     <td class="num">{{ d.entries | money }}</td>
@@ -301,7 +302,7 @@
       @case ('debtors') {
         @if (!debtors().length) {
           <tz-empty-state
-            icon="task_alt"
+            icon="circle-check"
             [title]="'monthPage.noDebtorsTitle' | translate"
             [hint]="'monthPage.noDebtorsHint' | translate"
           />

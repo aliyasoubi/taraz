@@ -1,7 +1,6 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router, RouterLink } from '@angular/router';
@@ -30,6 +29,7 @@ import { persianDigits } from '../../shared/lib/money';
 import { JalaliDayPipe, MoneyPipe } from '../../shared/pipes/money.pipe';
 import {
   TzButton,
+  TzIcon,
   TzIconButton,
   TzPage,
   TzPageHeader,
@@ -51,7 +51,6 @@ const TABS: readonly Tab[] = ['rows', 'accounts', 'doctors', 'debtors', 'patient
   standalone: true,
   imports: [
     RouterLink,
-    MatIconModule,
     MatMenuModule,
     MatProgressBarModule,
     TranslatePipe,
@@ -63,6 +62,7 @@ const TABS: readonly Tab[] = ['rows', 'accounts', 'doctors', 'debtors', 'patient
     MoneyPipe,
     JalaliDayPipe,
     TzButton,
+    TzIcon,
     TzIconButton,
     TzPage,
     TzPageHeader,
@@ -96,9 +96,10 @@ export class MonthPage {
   protected readonly exporting = signal(false);
   private readonly knownMonths = signal<JalaliMonth[]>([]);
 
+  /** Phones and tablets: rows as cards, so no amount is scrolled out of view. */
   protected readonly compact = toSignal(
     inject(BreakpointObserver)
-      .observe('(max-width: 760px)')
+      .observe('(max-width: 1023px)')
       .pipe(map((r) => r.matches)),
     { initialValue: false },
   );
@@ -106,11 +107,11 @@ export class MonthPage {
   protected readonly tabs = computed<SegmentOption[]>(() => {
     const t = (key: string) => this.i18n.instant(key);
     return [
-      { value: 'rows', label: t('monthPage.tabRows'), icon: 'receipt_long' },
-      { value: 'accounts', label: t('monthPage.tabAccounts'), icon: 'account_balance' },
+      { value: 'rows', label: t('monthPage.tabRows'), icon: 'price-list' },
+      { value: 'accounts', label: t('monthPage.tabAccounts'), icon: 'building-bank' },
       { value: 'doctors', label: t('monthPage.tabDoctors'), icon: 'stethoscope' },
-      { value: 'debtors', label: t('monthPage.tabDebtors'), icon: 'person_alert' },
-      { value: 'patients', label: t('monthPage.tabPatients'), icon: 'groups' },
+      { value: 'debtors', label: t('monthPage.tabDebtors'), icon: 'wallet' },
+      { value: 'patients', label: t('monthPage.tabPatients'), icon: 'users' },
     ];
   });
 

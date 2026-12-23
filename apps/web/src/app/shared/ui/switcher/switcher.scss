@@ -1,0 +1,85 @@
+:host {
+  position: relative;
+  display: inline-grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  /* `none` where the parent scrolls: options too many for a phone keep their width. */
+  max-inline-size: var(--tz-switcher-max, 100%);
+  padding: var(--tz-space-1);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--tz-neutral-300) 45%, transparent);
+}
+
+:host(.is-stretched) {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+/* Sharing a narrow width: less padding, so four options still fit a phone. */
+:host(.is-stretched) .tz-switcher__option {
+  padding-inline: var(--tz-space-2);
+}
+
+/* The app reads right to left: the pill steps toward the left, one option at a time. */
+.tz-switcher__pill {
+  position: absolute;
+  inset-block: var(--tz-space-1);
+  inset-inline-start: var(--tz-space-1);
+  inline-size: calc((100% - 2 * var(--tz-space-1)) / var(--_count, 2));
+  border-radius: 10px;
+  background: var(--tz-surface);
+  box-shadow: var(--tz-shadow-sm);
+  translate: calc(var(--_index, 0) * -100%) 0;
+  transition:
+    translate var(--tz-duration-extra-long) var(--tz-ease-spring),
+    opacity var(--tz-duration-medium) var(--tz-ease-standard),
+    scale var(--tz-duration-medium) var(--tz-ease-standard);
+
+  :host(.is-unset) & {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+
+.tz-switcher__option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tz-space-2);
+  padding: var(--tz-space-2) var(--tz-space-5);
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--tz-neutral-600);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--tz-duration-medium) var(--tz-ease-standard);
+
+  &:hover,
+  &.is-active {
+    color: var(--tz-graphite);
+  }
+
+  tz-icon {
+    transition: color var(--tz-duration-medium) var(--tz-ease-standard);
+  }
+
+  &.is-active tz-icon {
+    color: var(--tz-brand);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tz-brand);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tz-switcher__pill {
+    transition-duration: 0ms;
+  }
+}

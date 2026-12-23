@@ -1,0 +1,28 @@
+@if (label()) {
+  <label class="mf__label" [for]="id">{{ label() }}</label>
+}
+<div class="mf__box" [class.mf__box--invalid]="errorText()">
+  <input
+    class="mf__control"
+    type="text"
+    inputmode="numeric"
+    autocomplete="off"
+    [id]="id"
+    [formControl]="text"
+    [placeholder]="hint() ?? ''"
+    [attr.aria-invalid]="errorText() ? 'true' : null"
+    [attr.aria-describedby]="message() ? messageId : null"
+    (blur)="control().markAsTouched()"
+  />
+  <span class="mf__unit">{{ 'money.rial' | translate }}</span>
+</div>
+<div class="mf__message-slot" [class.is-open]="!!message()">
+  <p
+    class="mf__message"
+    [class.mf__message--error]="errorText()"
+    [id]="messageId"
+    [attr.aria-hidden]="message() ? null : 'true'"
+  >
+    {{ message() }}
+  </p>
+</div>

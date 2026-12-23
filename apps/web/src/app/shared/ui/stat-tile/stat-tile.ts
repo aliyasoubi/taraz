@@ -63,12 +63,13 @@ export type StatTileTone = 'neutral' | 'caution' | 'warn';
       text-decoration: none;
       color: inherit;
       transition:
-        border-color 160ms ease,
-        transform 160ms ease;
+        box-shadow var(--tz-duration-medium) var(--tz-ease-standard),
+        transform var(--tz-duration-long) var(--tz-ease-spring);
     }
 
+    /* A tile that opens a list lifts on hover; its edge stays as it is. */
     a.tz-stat-tile__body:hover {
-      border-color: var(--mat-sys-primary);
+      box-shadow: var(--tz-shadow-lg);
       transform: translateY(-2px);
     }
 

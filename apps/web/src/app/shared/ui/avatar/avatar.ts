@@ -1,5 +1,7 @@
 import { Component, computed, input } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
+
+import { TzIcon } from '../icon/icon';
+import type { LineIconName } from '../icon/line-icons';
 
 export type AvatarSize = 'small' | 'medium' | 'large';
 export type AvatarTone = 'primary' | 'neutral' | 'male' | 'female' | 'unknown';
@@ -8,7 +10,7 @@ export type AvatarTone = 'primary' | 'neutral' | 'male' | 'female' | 'unknown';
 @Component({
   selector: 'tz-avatar',
   standalone: true,
-  imports: [MatIconModule],
+  imports: [TzIcon],
   template: `
     <span
       class="tz-avatar"
@@ -17,12 +19,12 @@ export type AvatarTone = 'primary' | 'neutral' | 'male' | 'female' | 'unknown';
       [attr.aria-hidden]="ariaLabel() ? null : 'true'"
       [attr.aria-label]="ariaLabel()"
     >
-      @if (icon()) {
-        <mat-icon aria-hidden="true">{{ icon() }}</mat-icon>
+      @if (icon(); as name) {
+        <tz-icon [name]="name" size="1em" />
       } @else if (initials()) {
         <span>{{ initials() }}</span>
       } @else {
-        <mat-icon aria-hidden="true">person</mat-icon>
+        <tz-icon name="user" size="1em" />
       }
     </span>
   `,
@@ -52,7 +54,7 @@ export type AvatarTone = 'primary' | 'neutral' | 'male' | 'female' | 'unknown';
         font: var(--mat-sys-label-medium);
         font-weight: 700;
 
-        mat-icon {
+        tz-icon {
           font-size: var(--tz-icon-sm);
         }
       }
@@ -63,7 +65,7 @@ export type AvatarTone = 'primary' | 'neutral' | 'male' | 'female' | 'unknown';
         font: var(--mat-sys-title-medium);
         font-weight: 700;
 
-        mat-icon {
+        tz-icon {
           font-size: var(--tz-icon-lg);
         }
       }
@@ -79,7 +81,7 @@ export type AvatarTone = 'primary' | 'neutral' | 'male' | 'female' | 'unknown';
         color: var(--mat-sys-on-tertiary-container);
       }
 
-      mat-icon {
+      tz-icon {
         font-size: var(--tz-icon-md);
       }
     }
@@ -87,7 +89,7 @@ export type AvatarTone = 'primary' | 'neutral' | 'male' | 'female' | 'unknown';
 })
 export class TzAvatar {
   readonly name = input('');
-  readonly icon = input<string | null>(null);
+  readonly icon = input<LineIconName | null>(null);
   readonly size = input<AvatarSize>('medium');
   readonly tone = input<AvatarTone>('neutral');
   readonly ariaLabel = input<string | null>(null);

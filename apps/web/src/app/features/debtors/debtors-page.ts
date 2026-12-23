@@ -1,5 +1,4 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -19,7 +18,6 @@ import { TzPage, TzPageHeader } from '../../shared/ui';
   standalone: true,
   imports: [
     RouterLink,
-    MatIconModule,
     MatProgressBarModule,
     TranslatePipe,
     Amount,
@@ -46,13 +44,13 @@ import { TzPage, TzPageHeader } from '../../shared/ui';
       } @else if (debtors(); as list) {
         <section class="tiles">
           <tz-money-tile
-            icon="trending_down"
+            icon="trending-down"
             tone="warn"
             [value]="total()"
             [label]="'debtors.total' | translate"
           />
           <tz-money-tile
-            icon="person_alert"
+            icon="users"
             tone="warn"
             [count]="true"
             [value]="list.length"
@@ -62,7 +60,7 @@ import { TzPage, TzPageHeader } from '../../shared/ui';
 
         @if (!list.length) {
           <tz-empty-state
-            icon="task_alt"
+            icon="circle-check"
             [title]="'debtors.emptyTitle' | translate"
             [hint]="'debtors.emptyHint' | translate"
           />
@@ -103,7 +101,7 @@ import { TzPage, TzPageHeader } from '../../shared/ui';
       gap: var(--tz-space-3);
     }
     .phone {
-      color: var(--mat-sys-primary);
+      color: var(--tz-brand-strong);
       text-decoration: none;
     }
   `,

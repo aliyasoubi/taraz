@@ -1,7 +1,6 @@
 import { Component, DestroyRef, OnInit, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -28,12 +27,14 @@ import {
   TzDateField,
   TzFieldGrid,
   TzFormActions,
+  TzIcon,
   TzIconButton,
   TzMoneyField,
   TzPage,
   TzPageHeader,
   TzSurface,
   TzTextField,
+  markSubmitted,
   type TextFieldOption,
 } from '../../shared/ui';
 import { PaymentFields, paymentForm, paymentInput, type PaymentForm } from './payment-fields';
@@ -49,7 +50,6 @@ import { PaymentFields, paymentForm, paymentInput, type PaymentForm } from './pa
   standalone: true,
   imports: [
     ReactiveFormsModule,
-    MatIconModule,
     MatProgressBarModule,
     TranslatePipe,
     Amount,
@@ -60,6 +60,7 @@ import { PaymentFields, paymentForm, paymentInput, type PaymentForm } from './pa
     TzDateField,
     TzFieldGrid,
     TzFormActions,
+    TzIcon,
     TzIconButton,
     TzMoneyField,
     TzPage,
@@ -288,7 +289,7 @@ export class EntryForm implements OnInit {
       f.patientName.setErrors({ required: true });
     }
     if (this.form.invalid || (!this.chosen() && !f.patientName.value.trim())) {
-      this.form.markAllAsTouched();
+      markSubmitted(this.form);
       return;
     }
 

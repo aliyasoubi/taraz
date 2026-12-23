@@ -1,0 +1,35 @@
+/**
+ * The way a list page comes in, as the follow-ups page does it: its bar
+ * rises first, the results a beat after, then the rows one after another —
+ * a short rise and fade each, staggered a little and capped, so a long page
+ * is not kept waiting.
+ *
+ *   .tz-rise        a block; `--rise-d` delays it (e.g. 120ms)
+ *   .tz-rise-row    a row; `--_i` is its index
+ */
+
+@keyframes tz-rise {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@mixin styles {
+  .tz-rise {
+    animation: tz-rise var(--tz-duration-extra-long) var(--rise-d, 0ms) var(--tz-ease-emphasized)
+      backwards;
+  }
+
+  .tz-rise-row {
+    animation: tz-rise var(--tz-duration-long) calc(120ms + min(var(--_i, 0), 10) * 25ms)
+      var(--tz-ease-emphasized) backwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tz-rise,
+    .tz-rise-row {
+      animation: none;
+    }
+  }
+}

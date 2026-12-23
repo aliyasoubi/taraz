@@ -1,285 +1,238 @@
+@use '../../styles/brand';
+
+/*
+ * The signed-in frame, in the brand (styles/_brand.scss). Three depths, each a
+ * step lighter and nearer:
+ *   1. the fog ground the sidebar sits on;
+ *   2. the page panel: near-white, rounded, inset, softly lifted;
+ *   3. the cards inside a page: white, lifted a little more.
+ * The page primitives read `--tz-canvas`, `--tz-card` and `--tz-well`, so they
+ * are pointed at these depths here and every page follows.
+ */
+
+$rail: 76px;
+$wide: 256px;
+$gutter: var(--tz-space-3);
+
+/* ── Frame ─────────────────────────────────────────────────────────── */
+
 :host {
   display: block;
-  height: 100%;
+  block-size: 100%;
 }
 
 .shell {
-  height: 100%;
-  // The page ground is the canvas; cards sit on it a tone lighter (see
-  // styles/_surface.scss). The rail, top bar and bottom bar are the card
-  // tone, so the canvas reads as the work area they frame.
-  background: var(--tz-canvas);
+  @include brand.light-screen;
 
-  &__nav {
-    width: 264px;
-    border-inline-end: 1px solid var(--mat-sys-outline-variant);
-    background: var(--tz-card);
+  // The page primitives' depths, pointed at the brand's.
+  --tz-canvas: var(--tz-neutral-50);
+  --tz-card: var(--tz-surface);
+  --tz-card-border: color-mix(in srgb, var(--tz-neutral-300) 55%, transparent);
+  --tz-card-shadow: var(--tz-shadow-sm);
+  --tz-well: var(--tz-neutral-100);
+  --mat-sys-surface: var(--tz-neutral-50);
+  --mat-sys-surface-container-low: var(--tz-surface);
+  --mat-sys-surface-container: var(--tz-neutral-100);
+  --mat-sys-primary-container: color-mix(in srgb, var(--tz-brand) 14%, var(--tz-surface));
+  --mat-sys-on-primary-container: var(--tz-brand-ink);
+  --mat-sys-secondary-container: var(--tz-neutral-200);
+  --mat-sys-on-secondary-container: var(--tz-graphite);
+
+  --sidebar: #{$wide};
+
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--sidebar) minmax(0, 1fr);
+  // One row, the window's height: the sidebar and the page always reach the bottom.
+  grid-template-rows: minmax(0, 1fr);
+  block-size: 100dvh;
+  transition: grid-template-columns var(--tz-duration-extra-long) var(--tz-ease-emphasized);
+
+  &.is-collapsed {
+    --sidebar: #{$rail};
   }
 
-  &__content {
-    display: flex;
-    flex-direction: column;
-    // The container handles scrolling; the page below owns its own overflow.
-    overflow: hidden;
+  &.is-handset {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* ── Side navigation ───────────────────────────────────────────────── */
-.nav {
+/* ── Stage: the page panel ─────────────────────────────────────────── */
+
+.stage {
   display: flex;
   flex-direction: column;
-  height: 100%;
-  padding: var(--tz-space-3);
-  gap: var(--tz-space-1);
+  min-inline-size: 0;
+  min-block-size: 0;
+  margin: $gutter;
+  margin-inline-start: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--tz-neutral-300) 55%, transparent);
+  border-radius: 20px;
+  background: var(--tz-neutral-50);
+  box-shadow: var(--tz-shadow-sm);
 
-  &__brand {
-    display: flex;
-    align-items: center;
-    gap: var(--tz-space-3);
-    padding: var(--tz-space-3) var(--tz-space-3) var(--tz-space-4);
-    text-decoration: none;
-    color: inherit;
-  }
-
-  &__brand-text {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.35;
-
-    strong {
-      font: var(--mat-sys-title-medium);
-      font-weight: 700;
-      color: var(--mat-sys-on-surface);
-    }
-
-    small {
-      font: var(--mat-sys-body-small);
-      color: var(--mat-sys-on-surface-variant);
-    }
-  }
-
-  &__links {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    flex: 1;
-  }
-
-  &__link {
-    display: flex;
-    align-items: center;
-    gap: var(--tz-space-4);
-    padding: var(--tz-space-3) var(--tz-space-4);
-    border-radius: var(--mat-sys-corner-full);
-    text-decoration: none;
-    color: var(--mat-sys-on-surface-variant);
-    font: var(--mat-sys-label-large);
-    letter-spacing: var(--mat-sys-label-large-tracking);
-    transition:
-      background-color 180ms var(--tz-ease-standard),
-      color 180ms var(--tz-ease-standard);
-
-    &:hover {
-      background: color-mix(in srgb, var(--mat-sys-on-surface) 6%, transparent);
-      color: var(--mat-sys-on-surface);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--mat-sys-primary);
-      outline-offset: 2px;
-    }
-
-    &.is-active {
-      background: var(--mat-sys-secondary-container);
-      color: var(--mat-sys-on-secondary-container);
-    }
-  }
-
-  &__icon {
-    font-size: var(--tz-icon-md);
-    transition: transform 200ms var(--tz-ease-spring);
-  }
-
-  &__link.is-active &__icon {
-    transform: scale(1.1);
+  .is-handset & {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
   }
 }
 
-/* ── Top bar ───────────────────────────────────────────────────────── */
 .topbar {
-  position: sticky;
-  top: 0;
-  z-index: 5;
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: var(--tz-space-2);
-  // Sized by content, not a fixed 64px: the 56px search pill then gets an equal
-  // 8px above and below regardless of the 1px border (a fixed border-box height
-  // left it 3.5px on top and 4.5px underneath).
-  height: auto;
-  padding: var(--tz-space-2) var(--tz-space-3);
-  background: var(--tz-card);
-  border-bottom: 1px solid var(--mat-sys-outline-variant);
-  // Sits above the page; the shadow only appears once content scrolls under it.
-  box-shadow: none;
-
-  &__logo {
-    margin-inline-end: var(--tz-space-1);
-  }
-
-  &__search {
-    flex: 1 1 auto;
-    min-width: 0;
-    max-width: 560px;
-  }
-
-  // The icon button assumes a 24px glyph and pads to it, so the 32px avatar
-  // overflowed its content box and sat off-centre inside the state layer.
-  // Size the slot to the avatar and give the hover ring an 8px band around it.
-  &__avatar-btn {
-    --mat-icon-button-icon-size: var(--tz-avatar-sm);
-    --mat-icon-button-state-layer-size: var(--tz-control-height);
-  }
+  block-size: 56px;
+  padding-inline: var(--tz-space-4) var(--tz-space-3);
+  border-block-end: 1px solid var(--tz-neutral-200);
+  background: color-mix(in srgb, var(--tz-surface) 70%, transparent);
 }
 
 .topbar__brand {
   display: inline-flex;
   align-items: center;
   gap: var(--tz-space-2);
-  color: inherit;
+  color: var(--tz-graphite);
   text-decoration: none;
 
   strong {
-    font: var(--mat-sys-title-medium);
+    font-size: 1.0625rem;
+    font-weight: 800;
   }
 }
 
-.nav__cta {
-  padding: 0 var(--tz-space-3) var(--tz-space-3);
+/* The button pads to a 24px glyph; size the slot to the 32px avatar instead. */
+.topbar__account {
+  --mat-icon-button-icon-size: var(--tz-avatar-sm);
+  --mat-icon-button-state-layer-size: 44px;
 }
 
-.user-menu__header {
-  display: flex;
-  align-items: center;
-  gap: var(--tz-space-3);
-  min-width: 240px;
-  padding: var(--tz-space-3) var(--tz-space-4);
-  border-bottom: 1px solid var(--mat-sys-outline-variant);
-  line-height: 1.4;
+/* Off screen until the keyboard reaches it, then over the page's corner. */
+.skip-link {
+  position: fixed;
+  z-index: 40;
+  inset-block-start: var(--tz-space-3);
+  inset-inline-start: var(--tz-space-3);
+  padding: var(--tz-space-2) var(--tz-space-4);
+  border: 0;
+  border-radius: 12px;
+  background: var(--tz-graphite);
+  color: var(--tz-on-graphite);
+  font: inherit;
+  font-weight: 700;
+  translate: 0 calc(-100% - var(--tz-space-4));
+  transition: translate var(--tz-duration-medium) var(--tz-ease-emphasized);
 
-  strong {
-    font: var(--mat-sys-title-medium);
+  &:focus-visible {
+    translate: 0 0;
   }
-
-  small {
-    font: var(--mat-sys-body-small);
-    color: var(--mat-sys-on-surface-variant);
-  }
 }
 
-.user-menu__identity {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-/* ── Page area ─────────────────────────────────────────────────────── */
 .page {
-  flex: 1;
-  min-height: 0;
+  // Positioned, so what a page places absolutely (screen-reader-only text,
+  // popovers) is held inside this scroller instead of stretching the window:
+  // a window scrollbar would narrow the whole app by its width.
+  position: relative;
+  flex: 1 1 auto;
+  min-block-size: 0;
   overflow-y: auto;
-  overscroll-behavior-y: contain;
+  // Room for the scrollbar is kept whether or not one shows, so a page that
+  // grows long enough to scroll does not narrow by its width.
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 
+  // Focused only by the skip link, as a starting point; no ring round the page.
+  &:focus {
+    outline: none;
+  }
+  --page-focus-clearance: 88px;
+  scroll-padding-block-end: var(--page-focus-clearance);
+
   &--with-bottom-nav {
-    // Clear the bottom bar plus the home indicator on notched phones.
-    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+    scroll-padding-block-end: calc(
+      72px + env(safe-area-inset-bottom) + var(--page-focus-clearance)
+    );
+    padding-block-end: calc(72px + env(safe-area-inset-bottom));
   }
 }
 
-/* ── Bottom navigation (phones) ────────────────────────────────────── */
+/* ── Phone ─────────────────────────────────────────────────────────── */
+
 .bottom-nav {
   position: fixed;
+  z-index: 30;
   inset-inline: 0;
-  bottom: 0;
-  z-index: 10;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  inset-block-end: 0;
+  display: flex;
+  justify-content: space-around;
+  block-size: calc(64px + env(safe-area-inset-bottom));
+  padding-block-end: env(safe-area-inset-bottom);
+  border-block-start: 1px solid var(--tz-neutral-200);
+  background: color-mix(in srgb, var(--tz-surface) 88%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.bottom-nav__item {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 2px;
-  padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
-  background: var(--tz-card);
-  border-top: 1px solid var(--mat-sys-outline-variant);
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tz-neutral-600);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
 
-  &__item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--tz-space-1);
-    padding: 0;
-    border: 0;
-    background: none;
-    text-decoration: none;
-    color: var(--mat-sys-on-surface-variant);
-    font: var(--mat-sys-label-small);
-    letter-spacing: var(--mat-sys-label-small-tracking);
-    cursor: pointer;
+.bottom-nav__pill {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 52px;
+  block-size: 30px;
+  border-radius: 999px;
+  transition:
+    background-color var(--tz-duration-medium) var(--tz-ease-standard),
+    color var(--tz-duration-medium) var(--tz-ease-standard),
+    transform var(--tz-duration-long) var(--tz-ease-spring);
 
-    &:focus-visible {
-      outline: 2px solid var(--mat-sys-primary);
-      outline-offset: 2px;
-      border-radius: var(--mat-sys-corner-medium);
-    }
-
-    &.is-active {
-      color: var(--mat-sys-on-secondary-container);
-
-      .bottom-nav__pill {
-        background: var(--mat-sys-secondary-container);
-      }
-
-      .bottom-nav__label {
-        font-weight: 700;
-      }
-    }
-  }
-
-  /** The M3 "active indicator" — a pill that grows behind the selected icon. */
-  &__pill {
-    display: grid;
-    place-items: center;
-    width: 56px;
-    height: 30px;
-    border-radius: var(--mat-sys-corner-full);
-    transform: scale(0.85);
-    transition:
-      background-color 200ms var(--tz-ease-standard),
-      transform 250ms var(--tz-ease-spring);
-
-    .material-symbols-rounded {
-      font-size: var(--tz-icon-md);
-    }
-  }
-
-  &__item.is-active &__pill {
-    transform: scale(1);
-  }
-
-  &__label {
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .is-active & {
+    background: color-mix(in srgb, var(--tz-brand) 14%, var(--tz-surface));
+    color: var(--tz-brand);
+    transform: scale(1.04);
   }
 }
 
-/* The section on screen, inside «more»: M3's selected menu item. */
-.more-menu__item.is-active {
-  background: var(--mat-sys-secondary-container);
-  color: var(--mat-sys-on-secondary-container);
+.bottom-nav__label {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.6875rem;
 
-  mat-icon {
-    color: inherit;
+  .is-active & {
+    color: var(--tz-graphite);
+    font-weight: 600;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell {
+    transition-duration: 0ms;
+  }
+}
+
+.update-bar {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  padding: var(--tz-space-2) var(--tz-space-3);
 }

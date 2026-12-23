@@ -1,33 +1,41 @@
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
-import { Component, ElementRef, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatSidenavModule } from '@angular/material/sidenav';
-import { MatToolbarModule } from '@angular/material/toolbar';
 import { TranslatePipe } from '@ngx-translate/core';
 import { filter, map, startWith } from 'rxjs';
 
 import { AuthService } from '../core/services/auth.service';
 import { ThemeService } from '../core/services/theme.service';
 import { AppVersion } from '../core/version/app-version';
-import { TzAvatar, TzButton, TzIconButton, TzLogo } from '../shared/ui';
+import { TzAvatar, TzButton, TzIcon, TzIconButton, TzLogo } from '../shared/ui';
+import { SHELL_NAV } from './shell-nav';
+import { Sidebar } from './sidebar/sidebar';
 
-interface NavItem {
-  path: string;
-  label: string;
-  icon: string;
-}
+/** A per-device convenience, not patient data, so `localStorage` is fine here. */
+const COLLAPSED_KEY = 'tz.sidebar.collapsed';
 
-/** Four sections: the month is where the work is watched, the rest is where it is done. */
-const NAV: readonly NavItem[] = [
-  { path: '/month', label: 'nav.month', icon: 'calendar_month' },
-  { path: '/patients', label: 'nav.patients', icon: 'groups' },
-  { path: '/debtors', label: 'nav.debtors', icon: 'account_balance_wallet' },
-  { path: '/settings', label: 'nav.settings', icon: 'settings' },
-];
-
+/**
+ * The frame every signed-in page sits in: a sidebar on the fog ground (the
+ * right, in RTL) and the page in one white panel beside it, inset and softly
+ * lifted. The same frame as patient-book's, without its search.
+ *
+ * - Desktop: the sidebar expands to labels or collapses to a rail; the choice
+ *   is remembered on this device.
+ * - Tablet: always the rail.
+ * - Phone: no sidebar. A bar on top holds "new entry" and the account, one at
+ *   the bottom the sections.
+ */
 @Component({
   selector: 'tz-shell',
   standalone: true,
@@ -35,13 +43,12 @@ const NAV: readonly NavItem[] = [
     RouterOutlet,
     RouterLink,
     RouterLinkActive,
-    MatSidenavModule,
-    MatToolbarModule,
     MatMenuModule,
-    MatIconModule,
     TranslatePipe,
+    Sidebar,
     TzAvatar,
     TzButton,
+    TzIcon,
     TzIconButton,
     TzLogo,
   ],
@@ -56,21 +63,22 @@ export class Shell {
   // Injected for its constructor, which applies the stored theme on boot.
   private readonly theme = inject(ThemeService);
 
-  protected readonly nav = NAV;
+  protected readonly nav = SHELL_NAV;
 
-  /** A phone gets a bottom bar, a tablet a drawer, a desktop a permanent rail. */
   protected readonly isHandset = toSignal(
     this.breakpoints.observe([Breakpoints.Handset]).pipe(map((r) => r.matches)),
     { initialValue: false },
   );
-
   protected readonly isDesktop = toSignal(
     this.breakpoints.observe('(min-width: 1024px)').pipe(map((r) => r.matches)),
     { initialValue: true },
   );
 
-  protected readonly drawerOpen = signal(false);
+  /** What the user chose on a desktop; a tablet always gets the rail. */
+  private readonly chosenCollapsed = signal(readCollapsed());
+  protected readonly collapsed = computed(() => !this.isDesktop() || this.chosenCollapsed());
 
+  /** The page on screen, without its query. */
   private readonly path = toSignal(
     this.router.events.pipe(
       filter((event) => event instanceof NavigationEnd),
@@ -90,15 +98,29 @@ export class Shell {
     });
   }
 
-  protected toggleDrawer(): void {
-    this.drawerOpen.update((open) => !open);
+  /** The skip link: the next Tab lands on the page's first control. */
+  protected skipToPage(): void {
+    this.page()?.nativeElement.focus({ preventScroll: true });
   }
 
-  protected closeDrawer(): void {
-    this.drawerOpen.set(false);
+  protected toggleCollapsed(): void {
+    this.chosenCollapsed.update((collapsed) => !collapsed);
+    try {
+      localStorage.setItem(COLLAPSED_KEY, this.chosenCollapsed() ? '1' : '0');
+    } catch {
+      // Storage refused (private mode): the choice lasts this visit only.
+    }
   }
 
   protected logout(): void {
     this.auth.logout();
+  }
+}
+
+function readCollapsed(): boolean {
+  try {
+    return localStorage.getItem(COLLAPSED_KEY) === '1';
+  } catch {
+    return false;
   }
 }

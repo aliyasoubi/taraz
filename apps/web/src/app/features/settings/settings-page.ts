@@ -1,7 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { filter } from 'rxjs';
 
@@ -13,12 +12,14 @@ import { ThemeService, type ThemeMode } from '../../core/services/theme.service'
 import { accountKindIcon } from '../../shared/labels';
 import {
   TzButton,
+  TzIcon,
   TzIconButton,
   TzPage,
   TzPageHeader,
   TzSegmentedButton,
   TzSurface,
   TzTextField,
+  markSubmitted,
   type SegmentOption,
 } from '../../shared/ui';
 import { AccountDialog, DoctorDialog } from './catalog-dialogs';
@@ -28,9 +29,9 @@ import { AccountDialog, DoctorDialog } from './catalog-dialogs';
   standalone: true,
   imports: [
     ReactiveFormsModule,
-    MatIconModule,
     TranslatePipe,
     TzButton,
+    TzIcon,
     TzIconButton,
     TzPage,
     TzPageHeader,
@@ -50,7 +51,7 @@ import { AccountDialog, DoctorDialog } from './catalog-dialogs';
         <ul class="list">
           @for (d of doctors(); track d.id) {
             <li [class.is-inactive]="!d.active">
-              <mat-icon aria-hidden="true">stethoscope</mat-icon>
+              <tz-icon name="stethoscope" size="1em" />
               <span class="list__text">
                 <strong>{{ d.name }}</strong>
                 @if (!d.active) {
@@ -58,13 +59,13 @@ import { AccountDialog, DoctorDialog } from './catalog-dialogs';
                 }
               </span>
               <tz-icon-button
-                icon="edit"
+                icon="pencil"
                 size="compact"
                 [ariaLabel]="'settings.edit' | translate"
                 (click)="editDoctor(d)"
               />
               <tz-icon-button
-                [icon]="d.active ? 'visibility_off' : 'visibility'"
+                [icon]="d.active ? 'eye-off' : 'eye'"
                 size="compact"
                 [ariaLabel]="(d.active ? 'settings.deactivate' : 'settings.activate') | translate"
                 [tooltip]="(d.active ? 'settings.deactivate' : 'settings.activate') | translate"
@@ -75,20 +76,20 @@ import { AccountDialog, DoctorDialog } from './catalog-dialogs';
             <li class="muted">{{ 'settings.empty' | translate }}</li>
           }
         </ul>
-        <tz-button variant="stroked" icon="add" (click)="editDoctor(null)">{{
+        <tz-button variant="stroked" icon="plus" (click)="editDoctor(null)">{{
           'settings.addDoctor' | translate
         }}</tz-button>
       </tz-surface>
 
       <tz-surface
         [title]="'settings.accounts' | translate"
-        icon="account_balance"
+        icon="building-bank"
         [description]="'settings.accountsHint' | translate"
       >
         <ul class="list">
           @for (a of accounts(); track a.id) {
             <li [class.is-inactive]="!a.active">
-              <mat-icon aria-hidden="true">{{ kindIcon(a.kind) }}</mat-icon>
+              <tz-icon [name]="kindIcon(a.kind)" size="1em" />
               <span class="list__text">
                 <strong>{{ a.title }}</strong>
                 <small>
@@ -105,13 +106,13 @@ import { AccountDialog, DoctorDialog } from './catalog-dialogs';
                 </small>
               </span>
               <tz-icon-button
-                icon="edit"
+                icon="pencil"
                 size="compact"
                 [ariaLabel]="'settings.edit' | translate"
                 (click)="editAccount(a)"
               />
               <tz-icon-button
-                [icon]="a.active ? 'visibility_off' : 'visibility'"
+                [icon]="a.active ? 'eye-off' : 'eye'"
                 size="compact"
                 [ariaLabel]="(a.active ? 'settings.deactivate' : 'settings.activate') | translate"
                 [tooltip]="(a.active ? 'settings.deactivate' : 'settings.activate') | translate"
@@ -122,7 +123,7 @@ import { AccountDialog, DoctorDialog } from './catalog-dialogs';
             <li class="muted">{{ 'settings.empty' | translate }}</li>
           }
         </ul>
-        <tz-button variant="stroked" icon="add" (click)="editAccount(null)">{{
+        <tz-button variant="stroked" icon="plus" (click)="editAccount(null)">{{
           'settings.addAccount' | translate
         }}</tz-button>
       </tz-surface>
@@ -175,10 +176,10 @@ import { AccountDialog, DoctorDialog } from './catalog-dialogs';
         padding: var(--tz-space-2) 0;
       }
       li + li {
-        border-top: 1px solid color-mix(in srgb, var(--mat-sys-outline-variant) 55%, transparent);
+        border-top: 1px solid var(--tz-neutral-100);
       }
-      li > mat-icon {
-        color: var(--mat-sys-primary);
+      li > tz-icon {
+        color: var(--tz-neutral-500);
       }
       li.is-inactive {
         opacity: 0.6;
@@ -222,9 +223,9 @@ export class SettingsPage {
   protected readonly changing = signal(false);
 
   protected readonly themes = computed<SegmentOption[]>(() => [
-    { value: 'system', label: this.i18n.instant('settings.themeSystem'), icon: 'brightness_auto' },
-    { value: 'light', label: this.i18n.instant('settings.themeLight'), icon: 'light_mode' },
-    { value: 'dark', label: this.i18n.instant('settings.themeDark'), icon: 'dark_mode' },
+    { value: 'system', label: this.i18n.instant('settings.themeSystem'), icon: 'device-desktop' },
+    { value: 'light', label: this.i18n.instant('settings.themeLight'), icon: 'sun' },
+    { value: 'dark', label: this.i18n.instant('settings.themeDark'), icon: 'moon' },
   ]);
 
   protected readonly password = new FormGroup({
@@ -278,7 +279,7 @@ export class SettingsPage {
 
   protected changePassword(): void {
     if (this.password.invalid) {
-      this.password.markAllAsTouched();
+      markSubmitted(this.password);
       return;
     }
     const { current, next } = this.password.getRawValue();

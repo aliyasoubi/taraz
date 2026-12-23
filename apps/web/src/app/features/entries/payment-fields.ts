@@ -70,17 +70,17 @@ export function paymentInput(form: PaymentForm): PaymentInput {
         [label]="'payment.payer' | translate"
         [hint]="'payment.payerHint' | translate"
         [placeholder]="'payment.patientPaid' | translate"
-        prefixIcon="person"
+        prefixIcon="user"
       />
       <tz-text-field
         [control]="form().controls.source"
         [label]="'payment.source' | translate"
         [hint]="'payment.sourceHint' | translate"
         [options]="sourceOptions()"
-        prefixIcon="output"
+        prefixIcon="credit-card"
       />
       <tz-select-field
-        class="account"
+        class="tz-field-grid__full"
         [control]="form().controls.accountId"
         [options]="accountOptions()"
         [label]="'payment.account' | translate"

@@ -3,6 +3,12 @@
  * into every page. A change to how a field or a button behaves happens here
  * once, and every screen that uses it picks the change up.
  */
+export { TzIcon } from './icon/icon';
+export type { LineIconName } from './icon/line-icons';
+export { TzInput } from './input/input';
+export { TzToastHost } from './toast/toast-host';
+export { ToastService } from './toast/toast.service';
+export { markSubmitted } from './form-submitted';
 export { TzTextField } from './text-field/text-field';
 export type { TextFieldOption } from './text-field/text-field';
 export { TzTextareaField } from './textarea-field/textarea-field';
@@ -33,6 +39,8 @@ export { TzIconButton } from './icon-button/icon-button';
 export type { IconButtonSize, IconButtonVariant } from './icon-button/icon-button';
 export { TzFilterChips } from './filter-chips/filter-chips';
 export type { FilterChipOption } from './filter-chips/filter-chips';
+export { TzSwitcher } from './switcher/switcher';
+export type { SwitcherOption } from './switcher/switcher';
 export { TzSegmentedButton } from './segmented-button/segmented-button';
 export type { SegmentOption } from './segmented-button/segmented-button';
 export { TzFieldGrid } from './field-grid/field-grid';

@@ -6,6 +6,9 @@ import { MatIconModule } from '@angular/material/icon';
 import { type MatMenuPanel, MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
+import { TzIcon } from '../icon/icon';
+import { lineIconFor } from '../icon/line-icons';
+
 export type IconButtonVariant = 'standard' | 'tonal';
 export type IconButtonSize = 'default' | 'compact';
 type RouterLinkValue = string | readonly unknown[] | UrlTree;
@@ -42,6 +45,7 @@ type RouterLinkValue = string | readonly unknown[] | UrlTree;
     MatTooltipModule,
     NgTemplateOutlet,
     RouterLink,
+    TzIcon,
   ],
   host: {
     '[attr.data-variant]': 'variant()',
@@ -86,7 +90,11 @@ type RouterLinkValue = string | readonly unknown[] | UrlTree;
 
     <ng-template #glyph>
       @if (icon(); as name) {
-        <mat-icon aria-hidden="true">{{ name }}</mat-icon>
+        @if (lineIcon(name); as line) {
+          <tz-icon [name]="line" [size]="size() === 'compact' ? 18 : 20" />
+        } @else {
+          <mat-icon aria-hidden="true">{{ name }}</mat-icon>
+        }
       } @else {
         <ng-content />
       }
@@ -126,6 +134,20 @@ type RouterLinkValue = string | readonly unknown[] | UrlTree;
         font-size: var(--tz-icon-sm);
       }
     }
+
+    /* On a touch screen a compact button keeps its 32px look but takes a
+       44px tap: an invisible margin around it, so the layout does not move. */
+    @media (pointer: coarse) {
+      :host([data-size='compact']) .mat-mdc-icon-button {
+        overflow: visible;
+
+        &::after {
+          content: '';
+          position: absolute;
+          inset: -6px;
+        }
+      }
+    }
   `,
 })
 export class TzIconButton {
@@ -139,4 +161,6 @@ export class TzIconButton {
   readonly link = input<RouterLinkValue | null>(null);
   readonly href = input<string | null>(null);
   readonly menu = input<MatMenuPanel | null>(null);
+
+  protected readonly lineIcon = lineIconFor;
 }

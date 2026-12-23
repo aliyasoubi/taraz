@@ -15,7 +15,7 @@
     flex: none;
     inline-size: 44px;
     block-size: 44px;
-    border-radius: 50%;
+    border-radius: 12px;
     background: var(--mat-sys-primary-container);
     color: var(--mat-sys-on-primary-container);
     font: var(--mat-sys-title-medium);
@@ -51,9 +51,9 @@
     gap: var(--tz-space-2);
     margin: 0 0 var(--tz-space-2);
     font: var(--mat-sys-title-small);
-    color: var(--mat-sys-primary);
+    color: var(--tz-brand-strong);
 
-    mat-icon {
+    tz-icon {
       font-size: var(--tz-icon-sm);
     }
   }
@@ -101,24 +101,24 @@
   min-block-size: 40px;
   padding: 0 var(--tz-space-4) 0 var(--tz-space-3);
   border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: var(--mat-sys-corner-small);
-  background: transparent;
+  border-radius: 12px;
+  background: var(--tz-card);
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-label-large);
   font-family: inherit;
   cursor: pointer;
   transition:
-    background-color 150ms var(--tz-ease-standard),
-    border-color 150ms var(--tz-ease-standard),
-    transform 200ms var(--tz-ease-spring);
+    background-color var(--tz-duration-short) var(--tz-ease-standard),
+    border-color var(--tz-duration-short) var(--tz-ease-standard),
+    transform var(--tz-duration-medium) var(--tz-ease-spring);
 
-  mat-icon {
+  tz-icon {
     font-size: var(--tz-icon-sm);
     color: var(--mat-sys-on-surface-variant);
   }
 
   &:hover {
-    background: color-mix(in srgb, var(--mat-sys-on-surface) 6%, transparent);
+    background: var(--tz-neutral-100);
   }
 
   &:active {
@@ -130,9 +130,8 @@
     background: var(--choice-bg);
     color: var(--choice-fg);
 
-    mat-icon {
+    tz-icon {
       color: inherit;
-      font-variation-settings: 'FILL' 1;
     }
   }
 
@@ -180,7 +179,7 @@
   font: var(--mat-sys-body-medium);
 
   .paid {
-    color: var(--tz-on-success-container);
+    color: var(--tz-success-ink);
   }
 
   .after {
@@ -203,7 +202,7 @@ tz-form-actions.actions {
   border: 1px solid var(--tz-card-border);
   border-radius: var(--mat-sys-corner-large);
   background: var(--tz-card);
-  box-shadow: 0 -2px 16px rgb(16 24 40 / 0.1);
+  box-shadow: var(--tz-shadow-md);
 
   @media (max-width: 600px) {
     .totals {

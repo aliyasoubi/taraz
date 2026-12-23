@@ -1,8 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslateService } from '@ngx-translate/core';
 
+import { ToastService } from '../../shared/ui/toast/toast.service';
 import type { ApiError } from '../models/api.model';
 
 /** The `errors.<code>` key for whatever an API call failed with. */
@@ -15,19 +15,19 @@ export function errorKey(err: unknown): string {
   return 'errors.unknown';
 }
 
-/** Says what went wrong, in the user's words, in a snackbar. */
+/** Says what went wrong, in the user's words, in a toast. */
 @Injectable({ providedIn: 'root' })
 export class Notifier {
-  private readonly snack = inject(MatSnackBar);
+  private readonly toast = inject(ToastService);
   private readonly i18n = inject(TranslateService);
 
   error(err: unknown): void {
     const key = errorKey(err);
     const message = this.i18n.instant(key);
-    this.snack.open(message === key ? this.i18n.instant('errors.unknown') : message);
+    this.toast.error(message === key ? this.i18n.instant('errors.unknown') : message);
   }
 
   done(key: string, params?: Record<string, unknown>): void {
-    this.snack.open(this.i18n.instant(key, params));
+    this.toast.success(this.i18n.instant(key, params));
   }
 }

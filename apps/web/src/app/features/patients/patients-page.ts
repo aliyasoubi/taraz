@@ -11,7 +11,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
-import { MatIconModule } from '@angular/material/icon';
+import type { PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -43,13 +43,13 @@ type Status = NonNullable<PatientQuery['status']>;
 type Sort = NonNullable<PatientQuery['sort']>;
 
 const PAGE_SIZE = 50;
+const PAGE_SIZES = [10, 25, 50, 100];
 
 @Component({
   selector: 'tz-patients-page',
   standalone: true,
   imports: [
     RouterLink,
-    MatIconModule,
     MatProgressBarModule,
     TranslatePipe,
     Amount,
@@ -76,7 +76,7 @@ const PAGE_SIZE = 50;
         [title]="'patients.title' | translate"
         [count]="page() ? ('patients.count' | translate: { count: (page()!.total | money) }) : null"
       >
-        <tz-button variant="stroked" icon="person_add" [collapseBelow]="600" (click)="addPatient()">
+        <tz-button variant="stroked" icon="user-plus" [collapseBelow]="600" (click)="addPatient()">
           {{ 'patients.add' | translate }}
         </tz-button>
       </tz-page-header>
@@ -109,7 +109,7 @@ const PAGE_SIZE = 50;
       } @else if (page(); as p) {
         @if (!p.items.length) {
           <tz-empty-state
-            icon="person_search"
+            icon="user-search"
             [title]="(filtered() ? 'patients.emptyTitle' : 'patients.noneTitle') | translate"
             [hint]="(filtered() ? 'patients.emptyHint' : 'patients.noneHint') | translate"
           />
@@ -141,12 +141,12 @@ const PAGE_SIZE = 50;
               </li>
             }
           </ul>
-          @if (p.total > p.limit) {
+          @if (p.total > smallestPage) {
             <tz-paginator
               [length]="p.total"
-              [page]="p.page - 1"
+              [page]="p.page"
               [pageSize]="p.limit"
-              (pageChange)="goToPage($event.pageIndex + 1)"
+              (pageChange)="goToPage($event)"
             />
           }
         }
@@ -190,6 +190,12 @@ export class PatientsPage {
     transform: (v) => Math.max(1, Number(v) || 1),
   });
 
+  /** `?size=25`: rows on a page. */
+  readonly size = input<number, string | undefined>(PAGE_SIZE, {
+    transform: (v) => (PAGE_SIZES.includes(Number(v)) ? Number(v) : PAGE_SIZE),
+  });
+
+  protected readonly smallestPage = PAGE_SIZES[0];
   protected readonly search = new FormControl('', { nonNullable: true });
   protected readonly page = signal<PatientPage | null>(null);
   protected readonly loading = signal(false);
@@ -216,7 +222,7 @@ export class PatientsPage {
         status: this.status(),
         sort: this.sort(),
         page: this.p(),
-        limit: PAGE_SIZE,
+        limit: this.size(),
       };
       untracked(() => {
         if (this.search.value !== query.q)
@@ -255,8 +261,11 @@ export class PatientsPage {
     this.navigate({ sort: sort === 'recent' ? null : sort, p: null });
   }
 
-  protected goToPage(page: number): void {
-    this.navigate({ p: page > 1 ? page : null });
+  protected goToPage({ pageIndex, pageSize }: PageEvent): void {
+    this.navigate({
+      p: pageIndex > 0 ? pageIndex + 1 : null,
+      size: pageSize === PAGE_SIZE ? null : pageSize,
+    });
   }
 
   protected addPatient(): void {

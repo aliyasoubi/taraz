@@ -1,6 +1,9 @@
 import { Component, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 
+import { TzIcon } from '../icon/icon';
+import { isLineIcon } from '../icon/line-icons';
+
 export type BannerTone = 'neutral' | 'warning' | 'error';
 export type BannerSize = 'default' | 'compact';
 
@@ -22,20 +25,26 @@ export type BannerSize = 'default' | 'compact';
 @Component({
   selector: 'tz-banner',
   standalone: true,
-  imports: [MatIconModule],
+  imports: [MatIconModule, TzIcon],
   host: {
     '[attr.data-tone]': 'tone()',
     '[attr.data-size]': 'size()',
   },
   template: `
-    @if (icon()) {
-      <mat-icon class="tz-banner__icon" aria-hidden="true">{{ icon() }}</mat-icon>
-    }
-    <div class="tz-banner__body">
-      @if (title()) {
-        <strong class="tz-banner__title">{{ title() }}</strong>
+    <div class="tz-banner__main">
+      @if (icon(); as name) {
+        @if (isLineIcon(name)) {
+          <tz-icon class="tz-banner__icon tz-banner__icon--line" [name]="name" />
+        } @else {
+          <mat-icon class="tz-banner__icon" aria-hidden="true">{{ name }}</mat-icon>
+        }
       }
-      <ng-content />
+      <div class="tz-banner__body">
+        @if (title()) {
+          <strong class="tz-banner__title">{{ title() }}</strong>
+        }
+        <ng-content />
+      </div>
     </div>
     <div class="tz-banner__action"><ng-content select="[tzBannerAction]" /></div>
   `,
@@ -83,12 +92,35 @@ export type BannerSize = 'default' | 'compact';
       margin-block-start: calc((1lh - 1em) / 2);
     }
 
+    /* A line icon: drawn a touch smaller than the glyph, centred on the first line. */
+    .tz-banner__icon--line {
+      --tz-icon-size: 20px;
+
+      margin-block-start: calc((1lh - var(--tz-icon-size)) / 2);
+    }
+
+    :host([data-size='compact']) .tz-banner__icon--line {
+      --tz-icon-size: 18px;
+    }
+
     :host([data-size='compact']) .tz-banner__icon {
       font-size: var(--tz-icon-sm);
     }
 
-    .tz-banner__body {
+    /*
+     * The icon and its text never part: only the action wraps, under them,
+     * once the row is too narrow for both.
+     */
+    .tz-banner__main {
+      display: flex;
+      align-items: flex-start;
+      gap: inherit;
       flex: 1 1 16rem;
+      min-width: 0;
+    }
+
+    .tz-banner__body {
+      flex: 1 1 0;
       min-width: 0;
     }
 
@@ -113,4 +145,6 @@ export class TzBanner {
   readonly size = input<BannerSize>('default');
   readonly icon = input<string | null>(null);
   readonly title = input<string | null>(null);
+
+  protected readonly isLineIcon = isLineIcon;
 }

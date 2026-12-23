@@ -1,0 +1,50 @@
+@if (label()) {
+  <label class="tz-input__label" [for]="id">{{ label() }}</label>
+}
+<div class="tz-input__box" [class.tz-input__box--invalid]="showError() || invalid()">
+  @if (prefixIcon(); as icon) {
+    <tz-icon class="tz-input__icon" [name]="icon" />
+  }
+  <input
+    class="tz-input__control"
+    [id]="id"
+    [formControl]="control()"
+    [type]="visibleType()"
+    [placeholder]="placeholderText()"
+    [attr.autocomplete]="nativeAutocomplete()"
+    [attr.name]="nativeName()"
+    [attr.enterkeyhint]="enterKeyHint()"
+    [attr.autocapitalize]="ltr() ? 'none' : null"
+    [attr.spellcheck]="ltr() ? 'false' : null"
+    [readOnly]="readOnly()"
+    [attr.dir]="ltr() ? 'ltr' : null"
+    [attr.aria-invalid]="showError() || invalid() || null"
+    [attr.aria-describedby]="message() || showInlineHint() ? messageId : null"
+    [class.tz-input__control--ltr]="ltr()"
+  />
+  @if (type() === 'password') {
+    <button
+      class="tz-input__toggle"
+      type="button"
+      [attr.tabindex]="toggleInTabOrder() ? null : -1"
+      (click)="revealed.set(!revealed())"
+      [attr.aria-label]="(revealed() ? 'action.hidePassword' : 'action.showPassword') | translate"
+      [attr.aria-pressed]="revealed()"
+    >
+      <tz-icon class="tz-input__eye" [class.is-on]="!revealed()" name="eye" />
+      <tz-icon class="tz-input__eye" [class.is-on]="revealed()" name="eye-off" />
+    </button>
+  }
+</div>
+<!-- An error, or the hint once the box holds text: under the box, never
+     squeezed in beside what was typed. -->
+<div class="tz-input__message-slot" [class.is-open]="!!message() || showInlineHint()">
+  <p
+    class="tz-input__message"
+    [class.tz-input__message--error]="messageIsError()"
+    [id]="messageId"
+    [attr.aria-hidden]="message() || showInlineHint() ? null : 'true'"
+  >
+    {{ messageText() }}
+  </p>
+</div>
